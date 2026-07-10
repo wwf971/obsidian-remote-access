@@ -1,0 +1,67 @@
+auth:
+  type: internal
+  users:
+    - username: example_rw
+      password: example_password
+      permission: RW
+    - username: example_r
+      password: example_read_password
+      permission: R
+
+config_dbs:
+  local:
+    host: 127.0.0.1
+    port: 5432
+    database_name: obsidian_access_smb
+    username: postgres
+    password: postgres
+
+elasticsearch:
+  local:
+    host: 127.0.0.1
+    port: 9200
+    scheme: http
+    index_name: obsidian_access_smb_obj
+    number_of_shards: 1
+
+file_access_smb:
+  local:
+    base_url: http://127.0.0.1:9400
+    auth_token: ""
+    username: ""
+    password: ""
+
+scan_exclude:
+  all:
+    folder_names:
+      - .git
+      - .obsidian
+      - node_modules
+    file_names: []
+    file_suffixes: []
+  content:
+    file_names: []
+    file_suffixes:
+      - .html
+      - .htm
+      - .css
+      - .js
+
+# Whitelist mode: when file_suffixes is non-empty, only matching files are tracked.
+# scan_exclude.all.folder_names still applies. Example for md + jpeg/png only:
+# scan_include:
+#   file_suffixes:
+#     - .md
+#     - .jpg
+#     - .jpeg
+#     - .png
+scan_include:
+  file_suffixes: []
+
+obsidian_access_points:
+  - name: example
+    file_access_smb_endpoint_id: local
+    file_access_point_name: nas
+    path: /ObsidianVault
+
+vaults: {}

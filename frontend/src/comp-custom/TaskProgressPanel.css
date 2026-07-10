@@ -1,0 +1,170 @@
+.task-progress-panel-root {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.task-progress-panel-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.task-progress-panel-title {
+  font-size: var(--ui-font-size-section);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.task-progress-panel-body {
+  height: 320px;
+  min-height: 260px;
+  min-width: 0;
+}
+
+.task-progress-panel-selector,
+.task-progress-panel-detail-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.task-progress-panel-detail-wrap {
+  padding: 4px;
+  background: var(--ui-surface);
+}
+
+.task-progress-panel-list {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.task-progress-panel-empty {
+  padding: 3px 0;
+  color: var(--ui-text-meta);
+  font-size: var(--ui-font-size-meta);
+  user-select: text;
+}
+
+.task-progress-panel-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  user-select: text;
+}
+
+.task-progress-panel-row-title {
+  font-size: var(--ui-font-size-meta);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.task-progress-panel-row-meta {
+  font-size: 12px;
+  color: var(--ui-text-secondary);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.task-progress-panel-time-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.task-progress-panel-time {
+  display: flex;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.task-progress-panel-time-label {
+  width: 92px;
+  color: var(--ui-text-meta);
+}
+
+.task-progress-panel-time-value {
+  color: var(--ui-text-primary);
+  user-select: text;
+}
+
+.task-progress-panel-stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.task-progress-panel-stat {
+  display: flex;
+  gap: 2px;
+  padding: 0 3px;
+  border-radius: 2px;
+  border: 1px solid var(--ui-border-color-soft);
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.task-progress-panel-stat-label {
+  color: var(--ui-text-meta);
+}
+
+.task-progress-panel-stat-value {
+  color: var(--ui-text-primary);
+}
+
+.task-progress-panel-error {
+  color: #a33030;
+  font-size: 12px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.task-progress-panel-list .folder-header-wrapper {
+  display: none;
+}
+
+.task-progress-panel-list .folder-view-container {
+  height: 100%;
+}
+
+.task-progress-panel-list .folder-view-switcher,
+.task-progress-panel-list .folder-view-switcher-scroll,
+.task-progress-panel-list .folder-view-switcher-content {
+  height: 100%;
+}
+
+.task-progress-panel-folder-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.task-progress-panel-folder-title {
+  font-size: var(--ui-font-size-meta);
+  font-weight: 500;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-progress-panel-folder-meta {
+  color: var(--ui-text-meta);
+  font-size: 12px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

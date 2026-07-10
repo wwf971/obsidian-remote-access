@@ -1,0 +1,39 @@
+.endpoint-cards-panel-root {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.endpoint-cards-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.endpoint-cards-panel-item + .endpoint-cards-panel-item {
+  border-top: 1px solid var(--ui-border-color-soft);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.endpoint-cards-panel-list .endpoint-card {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.endpoint-cards-panel-list .endpoint-card.is-selected {
+  background: transparent;
+  border: none;
+}
+
+.endpoint-cards-panel-list .endpoint-card.is-error {
+  border: none;
+}
+
+.endpoint-cards-panel-empty {
+  font-size: var(--ui-font-size-body);
+  color: var(--ui-text-meta);
+}

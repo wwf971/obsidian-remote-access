@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+CHANNEL_FRONTEND_EVENT = "frontend_event"
+CHANNEL_INDEX_WORKER_WAKE = "index_worker_wake"
+
+EVENT_CONNECTED = "connected"
+EVENT_HEARTBEAT = "heartbeat"
+EVENT_ERROR = "error"
+
+EVENT_OBJ_UPDATE = "objUpdate"
+EVENT_INDEX_MESSAGE_UPDATE = "indexMessageUpdate"
+EVENT_TASK_UPDATE = "taskUpdate"
+EVENT_TASK_PROGRESS_MINOR = "taskProgressMinor"
+EVENT_VAULT_UPDATE = "vaultUpdate"
+
+TASK_STATUS_RUNNING = 1
+TASK_STATUS_SUCCESS = 2
+TASK_STATUS_FAIL = 3
+TASK_STATUS_CANCEL = 4
+
+TASK_TYPE_SCAN_VAULT = "scanVault"
+TASK_TYPE_SCAN_VAULT_PATH_ONLY = "scanVaultPathOnly"
+TASK_TYPE_UPDATE_DIR = "updateDir"
+TASK_TYPE_UPDATE_FILE = "updateFile"
+TASK_TYPE_UPDATE_DIR_PATH_ONLY = "updateDirPathOnly"
+TASK_TYPE_UPDATE_FILE_PATH_ONLY = "updateFilePathOnly"
+
+TASK_STATUS_TEXT_BY_CODE = {
+    TASK_STATUS_RUNNING: "running",
+    TASK_STATUS_SUCCESS: "success",
+    TASK_STATUS_FAIL: "fail",
+    TASK_STATUS_CANCEL: "cancel",
+}

@@ -1,0 +1,122 @@
+.test-item-obsidian-access-points-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}
+
+.test-item-obsidian-access-points-toolbar {
+  margin-bottom: 6px;
+  align-items: center;
+}
+
+.test-item-obsidian-access-points-toolbar-text {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-meta);
+}
+
+.test-item-obsidian-access-points-actions {
+  align-items: center;
+  gap: 6px;
+}
+
+.test-item-obsidian-access-points-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.test-item-obsidian-access-points-list,
+.test-item-obsidian-access-points-main,
+.test-item-obsidian-access-points-task-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.test-item-obsidian-access-points-list {
+  max-height: 280px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.test-item-obsidian-access-points-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--ui-border-color-soft);
+  border-radius: 2px;
+  background: var(--ui-surface);
+  padding: 6px;
+  color: var(--ui-text-primary);
+  cursor: pointer;
+  user-select: text;
+}
+
+.test-item-obsidian-access-points-card.is-selected {
+  border-color: var(--ui-border-color);
+  background: var(--ui-surface-muted);
+}
+
+.test-item-obsidian-access-points-card:focus-visible {
+  outline: 1px solid var(--ui-border-color);
+  outline-offset: 1px;
+}
+
+.test-item-obsidian-access-points-card-title {
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.test-item-obsidian-access-points-card-meta {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.test-item-obsidian-access-points-empty {
+  border: 1px solid var(--ui-border-color-soft);
+  border-radius: 2px;
+  padding: 8px;
+  color: var(--ui-text-meta);
+  background: var(--ui-surface-section);
+}
+
+.test-item-obsidian-access-points-detail {
+  border: 1px solid var(--ui-border-color-soft);
+  border-radius: 2px;
+  padding: 6px;
+  background: var(--ui-surface);
+}
+
+.test-item-obsidian-access-points-detail-title {
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.test-item-obsidian-access-points-detail-row {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+}
+
+.test-item-obsidian-access-points-root-result,
+.test-item-obsidian-access-points-status {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+}
+
+.test-item-obsidian-access-points-root-result.status-success,
+.test-item-obsidian-access-points-status.status-success {
+  color: #247a3d;
+}
+
+.test-item-obsidian-access-points-root-result.status-error,
+.test-item-obsidian-access-points-status.status-error {
+  color: #a33030;
+}
+
+.test-item-obsidian-access-points-explorer {
+  margin-top: 4px;
+}

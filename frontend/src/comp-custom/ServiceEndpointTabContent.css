@@ -1,0 +1,15 @@
+.service-endpoint-tab-root {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.service-endpoint-tab-desc {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+}
+
+.service-endpoint-tab-control-row {
+  align-items: center;
+}

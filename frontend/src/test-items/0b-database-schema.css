@@ -1,0 +1,21 @@
+.test-item-database-schema-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}
+
+.test-item-database-schema-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}
+
+.test-item-database-schema-line {
+  align-items: center;
+}
+
+.test-item-database-schema-desc-text {
+  font-size: var(--ui-font-size-meta);
+  color: #5b6f91;
+}
+

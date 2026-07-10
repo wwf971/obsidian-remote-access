@@ -1,0 +1,23 @@
+.router-root {
+  min-height: 100vh;
+  padding: 0 var(--ui-padding) var(--ui-padding);
+  box-sizing: border-box;
+}
+
+.router-login-root {
+  min-height: 100vh;
+  padding: var(--ui-padding);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.router-content {
+  min-height: 0;
+}
+
+.router-init-text {
+  font-size: var(--ui-font-size-body);
+  color: var(--ui-text-secondary);
+}

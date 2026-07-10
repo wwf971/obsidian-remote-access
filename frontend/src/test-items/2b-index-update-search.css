@@ -1,0 +1,122 @@
+.test-item-index-update-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}
+
+.test-item-index-update-toolbar {
+  margin-bottom: 6px;
+}
+
+.test-item-index-update-line {
+  align-items: center;
+}
+
+.test-item-index-update-toolbar-text,
+.test-item-index-update-status {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-meta);
+  user-select: text;
+}
+
+.test-item-index-update-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.test-item-index-update-access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 170px;
+  overflow-y: auto;
+  border-top: 1px solid var(--ui-border-color-soft);
+  border-bottom: 1px solid var(--ui-border-color-soft);
+  padding: 4px 0;
+}
+
+.test-item-index-update-access-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 28px;
+  border: none;
+  border-left: 2px solid transparent;
+  background: transparent;
+  padding: 3px 4px;
+  color: var(--ui-text-primary);
+  text-align: left;
+}
+
+.test-item-index-update-access-btn.is-selected {
+  border-left-color: var(--ui-border-color);
+  background: var(--ui-surface-section);
+}
+
+.test-item-index-update-access-name {
+  font-weight: 600;
+}
+
+.test-item-index-update-access-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-font-size-meta);
+}
+
+.test-item-index-update-empty {
+  padding: 6px 0;
+  color: var(--ui-text-meta);
+  user-select: text;
+}
+
+.test-item-index-update-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  user-select: text;
+}
+
+.test-item-index-update-detail-title {
+  font-weight: 600;
+}
+
+.test-item-index-update-detail-line {
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-font-size-meta);
+  overflow-wrap: anywhere;
+}
+
+
+.test-item-index-update-status.status-success {
+  color: #247a3d;
+}
+
+.test-item-index-update-status.status-error {
+  color: #a33030;
+}
+
+.test-item-index-update-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(80, 88, 102, 0.34);
+  padding: 10px;
+}
+
+.test-item-index-update-preview-popup {
+  width: min(1100px, calc(100vw - 20px));
+  max-height: calc(100vh - 20px);
+  border: 1px solid var(--ui-border-color);
+  border-radius: 3px;
+  background: #ffffff;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(30, 42, 68, 0.22);
+}

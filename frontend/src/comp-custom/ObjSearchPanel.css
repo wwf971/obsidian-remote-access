@@ -1,0 +1,133 @@
+.obj-search-panel-root {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.obj-search-panel-title {
+  font-size: var(--ui-font-size-section);
+  font-weight: 600;
+}
+
+.obj-search-panel-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.obj-search-panel-query {
+  flex: 1;
+  min-height: 28px;
+  max-height: 72px;
+  overflow-y: auto;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 3px 5px;
+  outline: none;
+  color: var(--ui-text-primary);
+  user-select: text;
+}
+
+.obj-search-panel-query:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ui-text-meta);
+}
+
+.obj-search-panel-query:focus {
+  border-color: #7fa4d4;
+}
+
+
+.obj-search-panel-results {
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--ui-border-color-soft);
+  border-bottom: 1px solid var(--ui-border-color-soft);
+}
+
+.obj-search-panel-empty {
+  padding: 6px 0;
+  color: var(--ui-text-meta);
+  user-select: text;
+}
+
+.obj-search-panel-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ui-border-color-soft);
+  user-select: text;
+}
+
+.obj-search-panel-result:last-child {
+  border-bottom: none;
+}
+
+.obj-search-panel-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.obj-search-panel-title-action-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.obj-search-panel-result-title {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.obj-search-panel-result-score,
+.obj-search-panel-result-path,
+.obj-search-panel-line-empty {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+}
+
+.obj-search-panel-result-path {
+  overflow-wrap: anywhere;
+}
+
+.obj-search-panel-line-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.obj-search-panel-line {
+  display: flex;
+  gap: 5px;
+  font-size: var(--ui-font-size-meta);
+}
+
+.obj-search-panel-line-no {
+  min-width: 34px;
+  color: var(--ui-text-meta);
+  text-align: right;
+}
+
+.obj-search-panel-line-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.obj-search-panel-highlight {
+  background: #fff1a8;
+  color: #2b2b2b;
+}

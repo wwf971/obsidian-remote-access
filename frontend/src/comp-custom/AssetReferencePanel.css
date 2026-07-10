@@ -1,0 +1,226 @@
+.asset-reference-panel-root {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.asset-reference-panel-title {
+  font-size: var(--ui-font-size-section);
+  font-weight: 600;
+}
+
+.asset-reference-panel-body {
+  height: 460px;
+  min-height: 320px;
+  min-width: 0;
+}
+
+.asset-reference-panel-asset-side,
+.asset-reference-panel-reference-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+}
+
+.asset-reference-panel-bar,
+.asset-reference-panel-reference-head {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+
+.asset-reference-panel-control-shell {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.asset-reference-panel-control-scroll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.asset-reference-panel-control-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.asset-reference-panel-check-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 26px;
+  border: 1px solid var(--ui-border-color-soft);
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 2px 5px;
+  color: var(--ui-text-primary);
+}
+
+.asset-reference-panel-check-btn.is-checked {
+  background: var(--ui-surface-muted);
+  border-color: var(--ui-border-color);
+}
+
+.asset-reference-panel-check-box {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.asset-reference-panel-check-btn.is-checked .asset-reference-panel-check-box {
+  background: #426b9a;
+  border-color: #426b9a;
+}
+
+.asset-reference-panel-check-btn.is-checked .asset-reference-panel-check-box::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  width: 4px;
+  height: 7px;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(45deg);
+}
+
+.asset-reference-panel-icon-btn {
+  min-width: 28px;
+  justify-content: center;
+}
+
+.asset-reference-panel-icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.asset-reference-panel-page-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.asset-reference-panel-page-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-font-size-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.asset-reference-panel-query {
+  flex: 1;
+  min-height: 28px;
+  max-height: 64px;
+  overflow-y: auto;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 3px 5px;
+  outline: none;
+  color: var(--ui-text-primary);
+  user-select: text;
+}
+
+.asset-reference-panel-query:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ui-text-meta);
+}
+
+.asset-reference-panel-query:focus {
+  border-color: #7fa4d4;
+}
+
+.asset-reference-panel-asset-list {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--ui-border-color-soft);
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.asset-reference-panel-reference-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.asset-reference-panel-asset-path,
+.asset-reference-panel-note-path,
+.asset-reference-panel-empty {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.asset-reference-panel-note-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--ui-border-color-soft);
+  border-bottom: 1px solid var(--ui-border-color-soft);
+}
+
+.asset-reference-panel-note {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--ui-border-color-soft);
+  user-select: text;
+}
+
+.asset-reference-panel-note-title {
+  font-weight: 600;
+}
+
+.asset-reference-panel-line-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.asset-reference-panel-line {
+  display: flex;
+  gap: 5px;
+  font-size: var(--ui-font-size-meta);
+}
+
+.asset-reference-panel-line-no {
+  min-width: 34px;
+  color: var(--ui-text-meta);
+  text-align: right;
+}
+
+.asset-reference-panel-line-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.asset-reference-panel-highlight {
+  background: #fff1a8;
+  color: #2b2b2b;
+}

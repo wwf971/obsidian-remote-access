@@ -1,0 +1,11 @@
+.test-item-service-endpoints-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}
+
+.test-item-service-endpoints-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+}

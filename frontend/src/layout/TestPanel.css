@@ -1,0 +1,36 @@
+.test-panel-root {
+  min-height: calc(100vh - 52px);
+  border: 1px solid var(--ui-border-color);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+}
+
+.test-panel-side {
+  height: 100%;
+  min-height: calc(100vh - 54px);
+}
+
+.test-panel-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-gap);
+  padding: var(--ui-padding);
+  min-height: calc(100vh - 54px);
+  box-sizing: border-box;
+}
+
+.test-panel-main-title {
+  font-size: var(--ui-font-size-title);
+  font-weight: 600;
+  color: var(--ui-text-primary);
+}
+
+.test-panel-main-desc {
+  font-size: var(--ui-font-size-body);
+  color: var(--ui-text-secondary);
+}
+
+.test-panel-main-content {
+  flex: 1;
+  padding: var(--ui-padding);
+}
