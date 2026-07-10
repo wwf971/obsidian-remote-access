@@ -91,6 +91,49 @@
   overflow-wrap: anywhere;
 }
 
+.test-item-index-update-check-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  border: 1px solid var(--ui-border-color-soft);
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 2px 5px;
+  color: var(--ui-text-primary);
+}
+
+.test-item-index-update-check-btn.is-checked {
+  border-color: var(--ui-border-color);
+  background: var(--ui-surface-muted);
+}
+
+.test-item-index-update-check-box {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.test-item-index-update-check-btn.is-checked .test-item-index-update-check-box {
+  background: #426b9a;
+  border-color: #426b9a;
+}
+
+.test-item-index-update-check-btn.is-checked .test-item-index-update-check-box::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  width: 4px;
+  height: 7px;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(45deg);
+}
 
 .test-item-index-update-status.status-success {
   color: #247a3d;

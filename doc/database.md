@@ -24,7 +24,7 @@ One row per file or folder. Tree shape only — no path columns.
 - `vaultId` not null
 - `parentObjId` text not null default `''` (empty string = direct child of vault root)
 - `name` leaf file or folder name
-- `isDir`, `isBinary`, `suffix`
+- `isDir`, `isNote`, `suffix`
 - `sizeBytes`, `modifiedAt`, `contentHash`
 - `objVersion`, `indexVersion`, `indexStatus`
 - `isDeleted`, timestamps
@@ -39,6 +39,8 @@ Example rows for vault `k8m2p9x4a1bq`:
 |---|---|---|---|
 | m4k8x2p1q9ab | `` | `notes` | true |
 | q7r5n9a3k2cd | `m4k8x2p1q9ab` | `daily.md` | false |
+
+`isNote` marks files whose body belongs to the normal note index. Dirs and non-note files use metadata-only indexing.
 
 **Direct children** of a folder: `where vaultId = ? and parentObjId = ?`.
 

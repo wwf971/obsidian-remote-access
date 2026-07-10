@@ -39,7 +39,7 @@ SCHEMA_TABLE_DEFINITIONS: dict[str, list[str]] = {
         "parentobjid",
         "name",
         "isdir",
-        "isbinary",
+        "isnote",
         "suffix",
         "sizebytes",
         "modifiedat",

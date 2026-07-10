@@ -202,8 +202,8 @@ function buildTaskStats(taskItem: TaskItem) {
     {
       id: 'index-metadata-only',
       label: `indexed metadata only${formatReasonBracket(info.reasonIndexMetadataOnlyCounts, [
-        ['folder', 'folder'],
-        ['binary', 'binary'],
+        ['dir', 'dir'],
+        ['nonNote', 'non-note'],
         ['pathOnly', 'path only'],
         ['contentExcluded', 'content excluded'],
         ['tooManyLines', 'too many lines'],

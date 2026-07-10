@@ -29,10 +29,9 @@ from path_service import (
     vault_path_to_smb,
 )
 
-TEXT_SUFFIXES = {
+NOTE_SUFFIXES_DEFAULT = {
     ".md",
     ".markdown",
-    ".txt",
 }
 
 LINE_BREAK_RE = re.compile(r"\r\n|\n|\r")
@@ -71,6 +70,7 @@ def _load_scan_filter_config():
     project_config = load_project_config(get_dir_base())
     raw_exclude = project_config.get("scan_exclude") if isinstance(project_config.get("scan_exclude"), dict) else {}
     raw_include = project_config.get("scan_include") if isinstance(project_config.get("scan_include"), dict) else {}
+    raw_note = project_config.get("scan_note") if isinstance(project_config.get("scan_note"), dict) else {}
     raw_exclude_all = raw_exclude.get("all") if isinstance(raw_exclude.get("all"), dict) else {}
     raw_exclude_content = raw_exclude.get("content") if isinstance(raw_exclude.get("content"), dict) else {}
     folder_names = (
@@ -88,6 +88,7 @@ def _load_scan_filter_config():
     file_names_content = {_to_text(item).lower() for item in raw_exclude_content.get("file_names") or [] if _to_text(item)}
     suffixes_content = _normalize_suffix_set(raw_exclude_content.get("file_suffixes"))
     include_suffixes = _normalize_suffix_set(raw_include.get("file_suffixes"))
+    note_suffixes = _normalize_suffix_set(raw_note.get("file_suffixes")) or set(NOTE_SUFFIXES_DEFAULT)
     return {
         "folderNames": folder_names,
         "fileNamesAll": file_names_all,
@@ -95,6 +96,7 @@ def _load_scan_filter_config():
         "fileNamesContent": file_names_content,
         "suffixesContent": suffixes_content,
         "includeSuffixes": include_suffixes,
+        "noteSuffixes": note_suffixes,
         "isWhitelistMode": bool(include_suffixes),
     }
 
@@ -130,8 +132,8 @@ def _is_tracked_remote_name(name: str, is_dir: bool, filter_config: dict[str, An
     return normalize_suffix(name_lower) not in filter_config["suffixesAll"]
 
 
-def _is_text_file(suffix: str):
-    return suffix.lower() in TEXT_SUFFIXES
+def _is_note_file(suffix: str, filter_config: dict[str, Any]):
+    return suffix.lower() in filter_config["noteSuffixes"]
 
 
 def _decode_text(file_bytes: bytes):
@@ -164,7 +166,7 @@ def _normalize_modified_at(value: Any):
 def _is_changed(obj_existing: dict[str, Any] | None, obj_next: dict[str, Any]):
     if not obj_existing:
         return True
-    keys = ("name", "parentObjId", "isDir", "isBinary", "suffix", "sizeBytes", "modifiedAt", "modifiedAtTimezone")
+    keys = ("name", "parentObjId", "isDir", "isNote", "suffix", "sizeBytes", "modifiedAt", "modifiedAtTimezone")
     for key in keys:
         value_existing = obj_existing.get(key)
         value_next = obj_next.get(key)
@@ -186,6 +188,12 @@ def _should_download_text(obj_existing: dict[str, Any] | None, obj_next: dict[st
     return _is_changed(obj_existing, obj_next)
 
 
+def _should_download_text_for_context(context: dict[str, Any], obj_existing: dict[str, Any] | None, obj_next: dict[str, Any]):
+    if context.get("isForceRecreate") is True:
+        return True
+    return _should_download_text(obj_existing, obj_next)
+
+
 def _empty_update_state():
     return {
         "countSeen": 0,
@@ -195,8 +203,8 @@ def _empty_update_state():
         "countIndexMetadataOnly": 0,
         "countSkipFully": 0,
         "reasonIndexMetadataOnlyCounts": {
-            "folder": 0,
-            "binary": 0,
+            "dir": 0,
+            "nonNote": 0,
             "pathOnly": 0,
             "contentExcluded": 0,
             "tooManyLines": 0,
@@ -232,6 +240,7 @@ def _load_update_context(body: dict[str, Any]):
         "isIndexNow": body.get("isIndexNow") is not False,
         "isPathOnly": _to_text(body.get("indexMode")) == "pathOnly",
         "indexMode": "pathOnly" if _to_text(body.get("indexMode")) == "pathOnly" else "full",
+        "isForceRecreate": body.get("isForceRecreate") is True,
         "isCheckMissingItems": body.get("isCheckMissingItems") is True,
         "maxObjCount": int(body.get("maxObjCount") or 100000),
         "taskId": "",
@@ -348,6 +357,7 @@ def _build_update_result(context: dict[str, Any], path: str, update_state: dict[
         "reasonSkipFullyCounts": update_state["reasonSkipFullyCounts"],
         "isWhitelistMode": context["filterConfig"]["isWhitelistMode"],
         "indexMode": context["indexMode"],
+        "isForceRecreate": context["isForceRecreate"],
     }
     if extra:
         result.update(extra)
@@ -381,7 +391,7 @@ def _record_index_metadata_only(
     context: dict[str, Any],
     update_state: dict[str, int],
     is_dir: bool,
-    is_binary: bool,
+    is_note: bool,
     is_content_excluded: bool,
     is_too_many_lines: bool = False,
 ):
@@ -390,9 +400,9 @@ def _record_index_metadata_only(
     if context["isPathOnly"]:
         reason = "pathOnly"
     elif is_dir:
-        reason = "folder"
-    elif is_binary:
-        reason = "binary"
+        reason = "dir"
+    elif not is_note:
+        reason = "nonNote"
     elif is_content_excluded:
         reason = "contentExcluded"
     elif is_too_many_lines:
@@ -406,12 +416,12 @@ def _record_index_result(
     context: dict[str, Any],
     update_state: dict[str, int],
     is_dir: bool,
-    is_binary: bool,
+    is_note: bool,
     is_content_excluded: bool,
     is_too_many_lines: bool = False,
 ):
-    if is_dir or context["isPathOnly"] or is_binary or is_content_excluded or is_too_many_lines:
-        _record_index_metadata_only(context, update_state, is_dir, is_binary, is_content_excluded, is_too_many_lines)
+    if is_dir or context["isPathOnly"] or not is_note or is_content_excluded or is_too_many_lines:
+        _record_index_metadata_only(context, update_state, is_dir, is_note, is_content_excluded, is_too_many_lines)
         return
     update_state["countIndexMetadataAndContent"] += 1
 
@@ -440,7 +450,7 @@ def _process_remote_item(
         return True
 
     suffix = "" if is_dir else normalize_suffix(name)
-    is_binary = False if is_dir else not _is_text_file(suffix)
+    is_note = False if is_dir else _is_note_file(suffix, context["filterConfig"])
     is_content_excluded = _is_excluded_content(name, is_dir, context["filterConfig"])
     size_bytes = int(item.get("sizeBytes") or 0)
     modified_at = _normalize_modified_at(item.get("modifiedAt") or item.get("modifiedTime") or item.get("mtime"))
@@ -455,7 +465,7 @@ def _process_remote_item(
         "parentObjId": parent_obj_id,
         "name": name,
         "isDir": is_dir,
-        "isBinary": is_binary,
+        "isNote": is_note,
         "suffix": suffix,
         "sizeBytes": size_bytes,
         "modifiedAt": modified_at,
@@ -476,8 +486,8 @@ def _process_remote_item(
         not context["isPathOnly"]
         and not is_content_excluded
         and not is_dir
-        and not is_binary
-        and _should_download_text(obj_existing, obj_next)
+        and is_note
+        and _should_download_text_for_context(context, obj_existing, obj_next)
     ):
         file_bytes = context["client"].download_file_bytes(context["fileAccessPointId"], smb_path)
         text = _decode_text(file_bytes)
@@ -489,17 +499,17 @@ def _process_remote_item(
         if is_too_many_lines:
             text = ""
 
-    if _is_changed(obj_existing, obj_next):
+    if context["isForceRecreate"] or _is_changed(obj_existing, obj_next):
         obj = upsert_obj(obj_next)
         update_state["countUpserted"] += 1
         if context["isIndexNow"]:
             index_mode = "pathOnly" if is_content_excluded or is_too_many_lines else context["indexMode"]
             _process_index_now(context, obj["objId"], text, vault_path, index_mode)
-            _record_index_result(context, update_state, is_dir, is_binary, is_content_excluded, is_too_many_lines)
+            _record_index_result(context, update_state, is_dir, is_note, is_content_excluded, is_too_many_lines)
     else:
         if (context["isPathOnly"] or is_content_excluded or is_dir) and context["isIndexNow"] and obj_existing_raw:
             _process_index_now(context, obj_existing_raw["objId"], "", vault_path, "pathOnly")
-            _record_index_result(context, update_state, is_dir, is_binary, is_content_excluded)
+            _record_index_result(context, update_state, is_dir, is_note, is_content_excluded)
         else:
             _record_skip_fully(update_state, "unchanged")
     _report_task_progress(context, update_state, vault_path)
@@ -648,6 +658,7 @@ def update_file(body: dict[str, Any]):
         {
             "path": _to_text(body.get("path")),
             "indexMode": context["indexMode"],
+            "isForceRecreate": context["isForceRecreate"],
         },
         action,
     )
@@ -684,6 +695,7 @@ def update_dir(body: dict[str, Any]):
             "path": _to_text(body.get("path")),
             "isRecursive": body.get("isRecursive") is True,
             "indexMode": context["indexMode"],
+            "isForceRecreate": context["isForceRecreate"],
         },
         action,
     )

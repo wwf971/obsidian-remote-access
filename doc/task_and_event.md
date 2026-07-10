@@ -184,7 +184,7 @@ Scan/update APIs create a task row when:
 - `POST /update/dir`, `POST /update/file` — when `isCreateTask: true`
 - `POST /update/dir/path-only`, `POST /update/file/path-only` — when `isCreateTask: true`
 
-During scan, the task row is updated every 100 seen items with counts from the scan result (`countSeen`, `countUpserted`, `countIndexMetadataAndContent`, `countIndexMetadataOnly`, `countSkipFully`, etc.). Each task row update triggers a major `taskUpdate` message on WebSocket.
+During scan/update, the task row is updated every 100 seen items with counts from the scan result (`countSeen`, `countUpserted`, `countIndexMetadataAndContent`, `countIndexMetadataOnly`, `countSkipFully`, etc.). Update task info includes `indexMode` and `isForceRecreate` when requested. Each task row update triggers a major `taskUpdate` message on WebSocket.
 
 ### Scan item result patterns
 
@@ -200,8 +200,8 @@ Reasons are nested under a behavior outcome:
 
 | Reason map | Meaning |
 |---|---|
-| `reasonIndexMetadataOnlyCounts.folder` | metadata-only because item is a folder |
-| `reasonIndexMetadataOnlyCounts.binary` | metadata-only because item is a binary asset |
+| `reasonIndexMetadataOnlyCounts.dir` | metadata-only because item is a dir |
+| `reasonIndexMetadataOnlyCounts.nonNote` | metadata-only because file is not a note file |
 | `reasonIndexMetadataOnlyCounts.pathOnly` | metadata-only because path-only mode was requested |
 | `reasonIndexMetadataOnlyCounts.contentExcluded` | metadata-only because content-exclude config forbids reading body text |
 | `reasonIndexMetadataOnlyCounts.tooManyLines` | metadata-only because text line count is too large for one Elasticsearch document |
@@ -239,7 +239,7 @@ python -m event_push.index_worker
 
 The worker listens on `index_worker_wake` and polls when idle. It claims messages and calls index process logic.
 
-**Limitation:** the background worker does not download markdown text from SMB yet. When `isIndexNow` is false during scan, indexed text files may get empty `contentLines` until text fetch is added to the worker. Scan with default `isIndexNow: true` still indexes text inline in the HTTP handler.
+**Limitation:** the background worker does not download markdown text from SMB yet. When `isIndexNow` is false during scan, indexed note files may get empty `contentLines` until text fetch is added to the worker. Scan with default `isIndexNow: true` still indexes text inline in the HTTP handler.
 
 ## Backend Module Layout
 

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { ItemList, MessageBar, PanelDual, RefreshIcon } from '@wwf971/react-comp-misc'
 import type { AssetReferenceNoteItem, SearchResultItem } from '../store/vaultStore'
 import { buildMessageBarItems } from './messageBarItems'
+import NoteRefList from './NoteRefList'
 import './AssetReferencePanel.css'
 
 type AssetReferencePanelData = {
@@ -9,7 +10,7 @@ type AssetReferencePanelData = {
   assetQueryText: string
   assetItems: SearchResultItem[]
   assetObjIdSelected: string
-  referenceItems: AssetReferenceNoteItem[]
+  refItems: AssetReferenceNoteItem[]
   isAssetReferencedOnly: boolean
   assetControlScrollLeft: number
   isAssetMore: boolean
@@ -22,7 +23,7 @@ type AssetReferencePanelData = {
 
 type AssetReferencePanelConfig = {
   isAssetSearching: boolean
-  isReferenceLoading: boolean
+  isRefLoading: boolean
 }
 
 type AssetReferencePanelProps = {
@@ -36,7 +37,7 @@ const AssetReferencePanel = ({ data, config, onEvent }: AssetReferencePanelProps
   const controlRef = useRef<HTMLDivElement | null>(null)
   const isFocusedRef = useRef(false)
   const isAssetSearching = config?.isAssetSearching === true
-  const isReferenceLoading = config?.isReferenceLoading === true
+  const isRefLoading = config?.isRefLoading === true
   const assetItemSelected = data.assetItems.find((assetItem) => assetItem.objId === data.assetObjIdSelected) || null
 
   useEffect(() => {
@@ -191,7 +192,7 @@ const AssetReferencePanel = ({ data, config, onEvent }: AssetReferencePanelProps
               <button
                 type="button"
                 className="ui-control-btn"
-                disabled={!assetItemSelected || isReferenceLoading}
+                disabled={!assetItemSelected || isRefLoading}
                 onClick={() => {
                   if (assetItemSelected) {
                     onEvent?.('referenceRefreshRequest', { assetObjId: assetItemSelected.objId })
@@ -214,33 +215,20 @@ const AssetReferencePanel = ({ data, config, onEvent }: AssetReferencePanelProps
                 contentItems: buildMessageBarItems(data.referenceMessageText, 'select an asset to load notes'),
               }}
               config={{
-                isBusy: isReferenceLoading,
+                isBusy: isRefLoading,
                 isOneLine: true,
                 isPersistent: true,
                 heightSize: 'sm',
               }}
               onEvent={(eventType, eventData) => onEvent?.(eventType, eventData)}
             />
-            <div className="asset-reference-panel-note-list">
-              {data.referenceItems.length === 0 ? (
-                <div className="asset-reference-panel-empty">no note reference</div>
-              ) : data.referenceItems.map((noteItem) => (
-                <div key={noteItem.objId} className="asset-reference-panel-note">
-                  <div className="asset-reference-panel-note-title">{noteItem.name}</div>
-                  <div className="asset-reference-panel-note-path">{noteItem.path}</div>
-                  <div className="asset-reference-panel-line-list">
-                    {noteItem.lineItems.map((lineItem, index) => (
-                      <div key={`${noteItem.objId}-${lineItem.lineNo ?? index}-${index}`} className="asset-reference-panel-line">
-                        <span className="asset-reference-panel-line-no">{lineItem.lineNo || '-'}</span>
-                        <span className="asset-reference-panel-line-text">
-                          {renderReferenceLine(lineItem.lineText || lineItem.linkText, assetItemSelected, lineItem.linkText)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <NoteRefList
+              data={{
+                refItems: data.refItems,
+                emptyText: 'no note reference',
+                highlightTerms: getAssetHighlightTerms(assetItemSelected),
+              }}
+            />
           </div>
         </PanelDual>
       </div>
@@ -259,50 +247,12 @@ function getAssetDescription(assetItem: SearchResultItem) {
   return `${assetItem.path || ''}${suffixText}${sizeText}${referenceText}`
 }
 
-function renderReferenceLine(lineText: string, assetItem: SearchResultItem | null, linkText: string) {
+function getAssetHighlightTerms(assetItem: SearchResultItem | null) {
   const pathParts = `${assetItem?.path || ''}`.split('/').filter(Boolean)
-  const terms = [
-    linkText,
+  return [
     assetItem?.name || '',
     pathParts[pathParts.length - 1] || '',
   ].map((term) => `${term || ''}`.trim()).filter(Boolean)
-  return renderTextHighlightAny(lineText, terms)
-}
-
-function renderTextHighlightAny(text: string, terms: string[]) {
-  const source = `${text || ''}`
-  const termItems = Array.from(new Set(terms)).sort((termA, termB) => termB.length - termA.length)
-  if (source.length === 0 || termItems.length === 0) {
-    return source
-  }
-  const sourceLower = source.toLowerCase()
-  const parts: Array<{ text: string, isMatch: boolean }> = []
-  let cursor = 0
-  while (cursor < source.length) {
-    let indexMatch = -1
-    let termMatch = ''
-    for (const term of termItems) {
-      const index = sourceLower.indexOf(term.toLowerCase(), cursor)
-      if (index >= 0 && (indexMatch < 0 || index < indexMatch)) {
-        indexMatch = index
-        termMatch = term
-      }
-    }
-    if (indexMatch < 0) {
-      parts.push({ text: source.slice(cursor), isMatch: false })
-      break
-    }
-    if (indexMatch > cursor) {
-      parts.push({ text: source.slice(cursor, indexMatch), isMatch: false })
-    }
-    parts.push({ text: source.slice(indexMatch, indexMatch + termMatch.length), isMatch: true })
-    cursor = indexMatch + termMatch.length
-  }
-  return parts.map((part, index) => (
-    <span key={index} className={part.isMatch ? 'asset-reference-panel-highlight' : ''}>
-      {part.text}
-    </span>
-  ))
 }
 
 export default AssetReferencePanel

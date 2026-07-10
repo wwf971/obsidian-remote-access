@@ -57,21 +57,20 @@ So `.html` and `.htm` files are tracked by default. Their content is not indexed
 
 Whitelist mode is enabled when `scan_include.file_suffixes` is non-empty. In that mode, only listed suffixes are tracked. Excluded folder names still apply.
 
-## File Type Handling
+## Note And Non-Note Handling
 
-Scan treats only these suffixes as text files:
+Scan treats only `scan_note.file_suffixes` as note files. Default:
 
 - `.md`
 - `.markdown`
-- `.txt`
 
-Text files can have `contentLines` in Elasticsearch during full indexing. Other tracked files are stored as binary objects. Binary objects still get searchable `name` and `path`, but they do not get text lines.
+Note files get `isNote = true` and can have `contentLines` in Elasticsearch during full indexing.
 
-This means a tracked `.png` file can be found by name or path. A content-excluded `.html` file can also be found by name or path, but not by HTML body text.
+Non-note files get `isNote = false`. This does not mean the file is physically binary. `.docx`, `.pdf`, `.png`, `.js`, `.py`, and `.txt` can all be non-note files. They still get searchable `name` and `path`, but they do not get text lines in the normal note index.
 
 ## Scan Item Result Patterns
 
-For one seen item, scan uses three indexing result patterns:
+For one seen item, scan uses exactly three result patterns:
 
 | Pattern | Meaning |
 |---|---|
@@ -84,12 +83,12 @@ Reasons are separate from behavior. They explain why one behavior was chosen.
 | Behavior | Reason examples |
 |---|---|
 | Skip fully | excluded by scan config, unchanged existing object |
-| Index metadata only | folder, binary asset, path-only mode, content-excluded text file, text file with too many lines |
-| Index metadata and content | text file in full mode and not content-excluded |
+| Index metadata only | dir, non-note file, path-only mode, content-excluded note file, note file with too many lines |
+| Index metadata and content | note file in full mode and not content-excluded |
 
-The task progress stores reason counts under the behavior outcome, for example `reasonIndexMetadataOnlyCounts.contentExcluded`. It does not expose `content excluded` as a top-level behavior.
+The task progress stores reason counts under the behavior outcome, for example `reasonIndexMetadataOnlyCounts.nonNote` and `reasonIndexMetadataOnlyCounts.contentExcluded`. It does not expose `non-note` or `content excluded` as top-level behaviors.
 
-Large text files can exceed Elasticsearch nested document limits because every indexed text line is one nested `contentLines` item. When a file has more than 9000 text lines, scan uses `index metadata only` with reason `tooManyLines`. The file still gets searchable `name` and `path`, but body lines are not indexed.
+Large note files can exceed Elasticsearch nested document limits because every indexed text line is one nested `contentLines` item. When a file has more than 9000 text lines, scan uses `index metadata only` with reason `tooManyLines`. The file still gets searchable `name` and `path`, but body lines are not indexed.
 
 ## Single File Scan
 
@@ -102,7 +101,7 @@ The backend:
 3. Finds the selected file by name.
 4. Applies the track filter.
 5. Builds the next object metadata from SMB.
-6. Downloads text only when full mode needs it, the file is a supported text file, and content is not excluded.
+6. Downloads text only when full mode needs it, the file is a note file, and content is not excluded.
 7. Upserts the PostgreSQL row if metadata changed.
 8. Writes the Elasticsearch document when `isIndexNow` is enabled.
 

@@ -47,7 +47,7 @@ create table if not exists obj (
   parentObjId text not null default '',
   name text not null,
   isDir boolean not null default false,
-  isBinary boolean not null default false,
+  isNote boolean not null default false,
   suffix text not null default '',
   sizeBytes bigint not null default 0,
   modifiedAt timestamptz,
@@ -79,6 +79,29 @@ alter table obj drop column if exists parentPath;
 alter table obj drop constraint if exists obj_vaultid_path_key;
 
 drop index if exists idx_obj_vault_path;
+
+alter table obj
+  add column if not exists isNote boolean not null default false;
+
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = current_schema()
+      and table_name = 'obj'
+      and column_name = 'isbinary'
+  ) then
+    update obj
+    set isNote = (
+      isDir = false
+      and lower(coalesce(suffix, '')) in ('.md', '.markdown')
+    );
+
+    alter table obj
+      drop column isBinary;
+  end if;
+end $$;
 
 create table if not exists obj_tag_map (
   objId text not null references obj(objId) on delete cascade,

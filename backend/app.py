@@ -21,7 +21,7 @@ from file_access_smb_service import (
 )
 from file_access_smb_client import create_file_access_smb_client
 from db import create_random_id, database_config, ensure_database_exists, get_dir_base, init_schema
-from es_service import clear_es_vault, ensure_index, es_config, ping_es, search_asset_references, search_assets, search_obj
+from es_service import clear_es_vault, ensure_index, es_config, get_note_references, ping_es, search_asset_references, search_assets, search_obj
 from index_service import process_obj_index
 from login import has_request_permission, is_request_authorized, register_login_routes
 from obj_service import (
@@ -432,6 +432,26 @@ def route_index_vault_clear():
     return run_api(action, permission="W")
 
 
+@app.post("/index/vault/reinit")
+def route_index_vault_reinit():
+    body = request_body()
+    vault_id = str(body.get("vaultId") or "").strip()
+
+    def action():
+        result_reinit = reinit_database()
+        result_db = clear_vault_index_data(vault_id)
+        result_es = clear_es_vault(vault_id)
+        return {
+            **result_db,
+            "isInitDbSuccess": result_reinit.get("isInitDbSuccess") is True,
+            "sqlFiles": result_reinit.get("sqlFiles") or [],
+            "countEsDeleted": result_es["countDeleted"],
+            "indexName": result_es["indexName"],
+        }
+
+    return run_api(action, permission="W")
+
+
 @app.get("/index/message/list")
 def route_index_message_list():
     limit = int(request.args.get("limit") or 100)
@@ -495,6 +515,11 @@ def route_asset_search():
 @app.post("/asset/reference/list")
 def route_asset_reference_list():
     return run_api(lambda: search_asset_references(request_body()))
+
+
+@app.post("/note/reference/get")
+def route_note_reference_get():
+    return run_api(lambda: get_note_references(request_body()))
 
 
 @app.get("/", defaults={"resource_path": ""})

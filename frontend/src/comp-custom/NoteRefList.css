@@ -1,0 +1,14 @@
+.note-ref-list-root {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--ui-border-color-soft);
+  border-bottom: 1px solid var(--ui-border-color-soft);
+}
+
+.note-ref-list-empty {
+  padding: 6px 0;
+  color: var(--ui-text-meta);
+  font-size: var(--ui-font-size-meta);
+  user-select: text;
+}

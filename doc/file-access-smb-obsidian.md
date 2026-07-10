@@ -1,25 +1,28 @@
 
 # Obsidian Access SMB
 
-This service is a backend for accessing Obsidian access points on an SMB disk through a browser app.
+This service is for accessing obsidian vault folders(also referred to as obsidian access points in this project) on network disks. it utilizes file-access-smb service to access network file system.
 
 # Architecture
 
-Current implemented backend scope:
+The backend is a Flask service. Auth mode is selected in config (`internal` or auth-jwt). See **Auth Model** below.
 
-- Flask service with config-selected auth.
-- PostgreSQL schema for vaults, objects, tags, object-tag mapping, and index messages.
-- Config loading from `config/config.yaml` and local override `config/config.0.yaml`.
-- Elasticsearch object index with char-level search for `name`, `path`, and text lines.
-- Queue-style SQL table `obj_index_message` using `claimVersion` for multi-worker indexing.
-- Event push: PostgreSQL notify, WebSocket relay, and task rows for long scan/update jobs. See `doc/task_and_event.md`.
-- Local update APIs: one file, one folder (recursive or not), and full vault scan as recursive dir update at `pathRoot`.
+**Stores**
 
-PostgreSQL is the source of truth for object metadata and index state. Text body is not stored in PostgreSQL. Text body is read during indexing and stored in Elasticsearch as `contentLines`.
+- PostgreSQL is the source of truth for vaults, objects, tags, object-tag mapping, index messages, and task/event state. Object metadata and index state live here. Text body does not.
+- Elasticsearch holds the derived object index: char-level search on `name`, `path`, and text lines (`contentLines`). Text body is read from SMB during indexing and written into Elasticsearch.
 
-An Obsidian access point is modeled in the backend as a vault: a folder under an `smb/external` file access point in `file-access-smb`. The vault row or config item stores `fileAccessSmbEndpointId`, `fileAccessPointId`, and `pathRoot`.
+**Config**
 
-Folder update uses `file-access-smb` endpoints to list folders and download text files. `POST /update/file`, `POST /update/dir`, and `POST /scan/vault/run` share the same core logic in `backend/scan_service.py` (`_sync_dir`, `_process_remote_item`). Scan file filtering is configured in `config/config.yaml` under `scan_exclude.all`, `scan_exclude.content`, and optional `scan_include` (whitelist). Local service endpoints are configured in `config/config.0.yaml`.
+Shared defaults: `config/config.yaml`. Machine-local overrides (endpoints, secrets): `config/config.0.yaml` (gitignored).
+
+**Main flows**
+
+- Scan / update: `POST /update/file`, `POST /update/dir`, and `POST /scan/vault/run` share the same core in `backend/scan_service.py` (`_sync_dir`, `_process_remote_item`). Full vault scan is a recursive dir update at `vault.pathRoot`. Filtering uses `scan_exclude.all`, `scan_exclude.content`, `scan_note`, and optional tracking whitelist `scan_include`.
+- Indexing: queue table `obj_index_message` with `claimVersion` for multi-worker claim. See `doc/index_db_consistency.md`.
+- Long jobs: task rows, PostgreSQL notify, and WebSocket relay for progress. See `doc/task_and_event.md`.
+
+An Obsidian access point is a vault: a folder under an `smb/external` file access point in `file-access-smb`. The vault stores `fileAccessSmbEndpointId`, `fileAccessPointId`, and `pathRoot`. Folder listing and text download go through `file-access-smb`.
 
 ## Auth Model
 
@@ -51,7 +54,7 @@ auth:
   default_permission: RW
 ```
 
-`auth.type: "@wwf971/auth-jwt"` uses auth-jwt for login and token verification. The frontend still calls this service's `/login` and `/login/token`; the backend adapts those calls to auth-jwt. Existing `R` and `W` permission checks remain in this service. For now, externally verified users receive `default_permission`.
+`auth.type: "@wwf971/auth-jwt"` uses auth-jwt for login and token verification. The frontend still calls this service's `/login` and `/login/token`; the backend adapts those calls to auth-jwt. Existing `R` and `W` permission checks remain in this service. Externally verified users receive `default_permission`.
 
 When this service calls `file-access-smb`, it uses the current user's auth-jwt token to request a temporary token from auth-jwt, then sends that temporary token to `file-access-smb`. This follows the refresh-token to access-token model while keeping `file-access-smb` independent when its own `auth.type` is `internal`.
 
@@ -59,7 +62,7 @@ When this service calls `file-access-smb`, it uses the current user's auth-jwt t
 
 ### Path is stored in index, not SQL database
 
-PostgreSQL `obj` row stores: `objId`, `vaultId`, `parentObjId`, `name`, type flags (`isDir`, `isBinary`), file metadata, and index state. It does **not** store path.
+PostgreSQL `obj` row stores: `objId`, `vaultId`, `parentObjId`, `name`, type flags (`isDir`, `isNote`), file metadata, and index state. It does **not** store path.
 
 Elasticsearch stores vault-relative `path` per object (see **Stipulations** below). Path is computed from the SQL tree by walking `parentObjId` to root and joining `name` segments. The indexer writes that path into Elasticsearch.
 
@@ -155,6 +158,8 @@ Elasticsearch path update for descendants: `doc/index_db_consistency.md` section
 
 # Stipulations
 
+All the note path, should be the path relative to its vault folder, not its path in the file access point of file-access-smb service. For example, if the vault folder is `{file-access-point-root}/obsidian-vault/`, and a markdown note file is `{file-access-point-root}/obsidian-vault/a/b.md`, then the markdown note path should always be shown as `/a/b.md`.
+
 Path strings (vault-relative, stored in Elasticsearch):
 
 - Always begin with `/`.
@@ -167,49 +172,28 @@ SMB paths used with `file-access-smb` are derived from `vault.pathRoot` plus vau
 See `doc/file_index_es.md` and `doc/index_db_consistency.md`.
 
 
-## How is item type represented?
+## Core Object Model
 
-Two layers: coarse flags on every object, and optional type tags for finer classification.
+The object model has three user-visible kinds:
 
-See also `doc/asset.md`, `doc/database.md`, and `doc/file_index_es.md`.
-
-### How do we know if an item is dir or file?
-
-Use `isDir` on the `obj` row (PostgreSQL) and on the Elasticsearch document.
-
-| isDir | Meaning |
-|---|---|
-| true | folder |
-| false | file |
-
-Folders always have `isBinary = false`. There is no `suffix` on folders.
-
-### How do we know if a file item is a markdown note or an asset file?
-
-Use `isBinary`:
-
-| isDir | isBinary | Meaning |
+| Kind | Flags | Index pattern by default |
 |---|---|---|
-| false | false | text file (markdown note when suffix is `.md` or `.markdown`) |
-| false | true | asset file (binary) |
+| dir | `isDir = true`, `isNote = false` | index metadata only |
+| note file | `isDir = false`, `isNote = true` | index metadata and content |
+| non-note file | `isDir = false`, `isNote = false` | index metadata only |
 
-Scan sets `isBinary = false` when suffix is in `.md`, `.markdown`, `.txt`. All other file suffixes are asset files.
+`isNote` does not mean "text" and does not mean "not binary". It means this file is a note for this service and its body should be indexed as searchable `contentLines` when full indexing is allowed.
 
-Markdown vs plain text: both are `isBinary = false`. Distinguish by `suffix` or by type tag (example: tag name `Markdown` for `.md`).
+Non-note files include images, PDFs, Office files, code scripts, and any other tracked file whose body is not part of the note index. They still get searchable metadata such as `name`, `path`, `suffix`, and `tagsId`.
 
-Some tracked files can be content-excluded by scan config. They use the `index metadata only` pattern: PostgreSQL stores the object row, Elasticsearch stores searchable metadata such as `name` and `path`, and `contentLines` stays empty. See `doc/process-scan.md`.
+The scan/index process has exactly three result patterns:
 
-### How do we know if an asset file is an image file?
+| Pattern | Meaning |
+|---|---|
+| Skip fully | No PostgreSQL row and no Elasticsearch document are written for this seen item. |
+| Index metadata only | PostgreSQL row is written; Elasticsearch stores metadata with empty `contentLines`. |
+| Index metadata and content | PostgreSQL row is written; Elasticsearch stores metadata and note body lines. |
 
-Use type tags, not a separate boolean.
+Reasons are not extra patterns. For example, `dir`, `nonNote`, `pathOnly`, `contentExcluded`, and `tooManyLines` all select `index metadata only`.
 
-- PostgreSQL: `obj_tag` defines tags; `obj_tag_map` links `objId` to `tagId`. Tag names are editable; ids are stable.
-- Elasticsearch: `tagsId` array on the object document. Search filters use tag ids (`tagsIdInclude` / `tagsIdExclude`).
-
-Example: suffix `.png` maps to a tag with `tagKind = type` and name `Image`. An object with that tag id in `tagsId` is an image asset.
-
-Coarse fallback without tags: `isBinary = true` and `suffix` in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`.
-
-Suggested suffix-to-tag map: `doc/file_index_es.md` section **Type Detection**.
-
-**Note:** scan currently sets `tagsId = []` on upsert. Tag assignment from suffix is designed but not yet applied in `scan_service.py`. Tags can be set manually via `POST /obj/upsert` until scan assigns them.
+Finer file type, such as image, PDF, or code, uses tags (`tagsId`), not another core boolean. See `doc/process-scan.md`, `doc/file_index_es.md`, and `doc/database.md`.

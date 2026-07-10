@@ -1,5 +1,7 @@
 # SQL And Elasticsearch Consistency Design
 
+This document explains design choices, and the strategy to maintain consistency between an object stored in sql database, and its index(full index or metadata-only index) in elasticsearch.
+
 ## Core Idea
 
 PostgreSQL is the source of truth. Elasticsearch is a derived index.
@@ -31,7 +33,7 @@ obj (
   parentObjId text not null default '',
   name text not null,
   isDir boolean not null default false,
-  isBinary boolean not null default false,
+  isNote boolean not null default false,
   suffix text not null default '',
   sizeBytes bigint not null default 0,
   modifiedAt timestamptz,
@@ -206,7 +208,7 @@ indexWorker()
            -> delete ES document using external version objVersion
          else
            -> compute vault-relative path from parentObjId chain
-           -> read text content if isDir = false and isBinary = false
+           -> read text content if isDir = false and isNote = true
            -> split text into contentLines without dropping empty lines
            -> build ES document including path
            -> upsert ES document using external version objVersion

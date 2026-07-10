@@ -2,8 +2,8 @@
 
 ## Terms
 
-- **Markdown note**: text file (`isBinary = false`) with suffix `.md` or `.markdown`. Body is indexed in Elasticsearch as `contentLines`.
-- **Asset file**: binary file (`isBinary = true`) stored in the vault, such as an image or PDF. Body is not indexed. Metadata and tags are stored like any other file object.
+- **Note file**: file with `isNote = true`. Body is indexed in Elasticsearch as `contentLines` during normal full indexing.
+- **Asset file**: non-note file (`isDir = false`, `isNote = false`) stored in the vault, such as an image, PDF, Office file, or code script. Body is not indexed in the normal note index. Metadata and tags are stored like any other file object.
 - **Vault link**: markdown note points to another file or folder inside the same vault (wiki link, embed, vault-relative markdown link).
 - **External link**: markdown note points to a URL outside the vault.
 
@@ -11,15 +11,24 @@ Vault links and external links are stored on the note's Elasticsearch document o
 
 ## How an asset file is identified
 
-During scan/update, a remote file item is an asset file when it is not a directory and its suffix is not in the text suffix set (currently `.md`, `.markdown`, `.txt`). The object row has `isDir = false`, `isBinary = true`.
+During scan/update, a remote file item is an asset file when it is not a dir and its suffix is not in `scan_note.file_suffixes`. The object row has `isDir = false`, `isNote = false`.
 
 There is no separate SQL table for assets. An asset file is a normal `obj` row.
 
 ## How an image asset is identified
 
-Image is not a separate SQL flag. It uses the tag system: suffix on `obj`, type tag in `obj_tag_map`, same tag ids in Elasticsearch `tagsId`. See `doc/file_index_es.md` section **Type Detection**.
+Use type tags, not a separate boolean.
 
-Search/filter for images: `tagsIdInclude` with the Image tag id, or `isBinary = true` plus suffix.
+- PostgreSQL: `obj_tag` defines tags; `obj_tag_map` links `objId` to `tagId`. Tag names are editable; ids are stable.
+- Elasticsearch: `tagsId` array on the object document. Search filters use tag ids (`tagsIdInclude` / `tagsIdExclude`).
+
+Example: How does the system represent an png image file with suffix `.png`? simply by giving the object reprenting this image file a tag with `tagKind = type` and tag name `Image`. In this way when seeing an object with a tag (actually it is `tagsId`), we know its an image asset.
+
+Coarse fallback without tags: `isNote = false` and suffix in `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg`.
+
+Suffix-to-tag map: `doc/file_index_es.md` section **Type Detection**.
+
+Tags can also be set via `POST /obj/upsert`.
 
 ## Links on a markdown note document
 
@@ -67,7 +76,7 @@ Example note document fragment:
 ```json
 {
   "objId": "q7r5n9a3k2cd",
-  "isBinary": false,
+  "isNote": true,
   "linksVault": [
     {
       "linkText": "assets/photo.png",
@@ -93,16 +102,18 @@ Elasticsearch mapping uses `nested` for both lists so queries can match one link
 
 **Process:**
 
-1. Search Elasticsearch for markdown note documents (`isBinary = false`) where some `linksVault` entry has `objId` equal to that asset id.
+1. Search Elasticsearch for note documents (`isNote = true`) where some `linksVault` entry has `objId` equal to that asset id.
 2. Return matching note `objId`, `path`, `name`, and the matching link occurrence entries.
 
 **Complexity:** one Elasticsearch search. The indexer already parsed each note once at write time, so read path does not re-parse note bodies. Cost at query time is driven by vault size and how many notes link to that asset, not by scanning SMB or SQL for every note.
+
+This lookup depends on Elasticsearch mapping: `isNote` must be boolean, `linksVault` must be nested, and `linksVault.objId` must be keyword. The backend validates this in `ensure_index()`. If validation fails, recreate the Elasticsearch index instead of weakening the query or scanning note documents.
 
 API shape used by the test panel:
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /asset/search` | Search indexed asset files only (`isBinary = true`, `isDir = false`) by name/path |
+| `POST /asset/search` | Search indexed asset files only (`isNote = false`, `isDir = false`) by name/path |
 | `POST /asset/reference/list` | List markdown notes and occurrence lines referring to one asset |
 
 Example filter shape:
@@ -112,7 +123,7 @@ Example filter shape:
   "bool": {
     "filter": [
       { "term": { "vaultId": "a8k3n5p9r2" } },
-      { "term": { "isBinary": false } },
+      { "term": { "isNote": true } },
       {
         "nested": {
           "path": "linksVault",
@@ -135,7 +146,7 @@ If the asset was renamed or moved, `linksVault.objId` on already-indexed notes i
 1. Read the note's Elasticsearch document (or `GET /obj/get` which includes indexed fields).
 2. Take each `linksVault` entry's `objId`.
 3. Load those objects (PostgreSQL or Elasticsearch batch by `objId`).
-4. Keep rows where `isBinary = true` (asset files). Entries pointing to other notes or folders are vault links but not assets.
+4. Keep rows where `isNote = false` and `isDir = false` (asset files). Entries pointing to notes or dirs are vault links but not assets.
 
 **Complexity:** one document read plus one batch load for `k` linked `objId` values, where `k` is the number of resolved vault links on that note.
 
@@ -193,6 +204,6 @@ There is no separate graph edge table. Link membership is whatever the latest no
 
 ## What is not an asset
 
-- Folders (`isDir = true`) are not assets.
+- Dirs (`isDir = true`) are not assets.
 - Markdown notes are not assets even when they only embed an image; the note row stays a text object.
 - External URLs in `linksExternal` are not vault assets.

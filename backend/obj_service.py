@@ -41,7 +41,7 @@ def _row_obj(row: dict[str, Any]):
         "parentObjId": row.get("parentObjId"),
         "name": row.get("name"),
         "isDir": row.get("isDir"),
-        "isBinary": row.get("isBinary"),
+        "isNote": row.get("isNote"),
         "suffix": row.get("suffix"),
         "sizeBytes": row.get("sizeBytes"),
         "modifiedAt": row.get("modifiedAt"),
@@ -66,7 +66,7 @@ select
   parentObjId as "parentObjId",
   name as "name",
   isDir as "isDir",
-  isBinary as "isBinary",
+  isNote as "isNote",
   suffix as "suffix",
   sizeBytes as "sizeBytes",
   modifiedAt as "modifiedAt",
@@ -180,7 +180,7 @@ def upsert_obj(body: dict[str, Any]):
                 require_random_id(parent_obj_id, "parentObjId")
             obj_id = require_random_id(obj_id_input, "objId") if obj_id_input else create_random_id()
             is_dir = body.get("isDir") is True
-            is_binary = body.get("isBinary") is True
+            is_note = body.get("isNote") is True and not is_dir
             suffix = "" if is_dir else (_to_text(body.get("suffix")) or normalize_suffix(name))
             size_bytes = int(body.get("sizeBytes") or 0)
             content_hash = _to_text(body.get("contentHash"))
@@ -211,7 +211,7 @@ def upsert_obj(body: dict[str, Any]):
                   parentObjId,
                   name,
                   isDir,
-                  isBinary,
+                  isNote,
                   suffix,
                   sizeBytes,
                   modifiedAt,
@@ -230,7 +230,7 @@ def upsert_obj(body: dict[str, Any]):
                   parentObjId = excluded.parentObjId,
                   name = excluded.name,
                   isDir = excluded.isDir,
-                  isBinary = excluded.isBinary,
+                  isNote = excluded.isNote,
                   suffix = excluded.suffix,
                   sizeBytes = excluded.sizeBytes,
                   modifiedAt = excluded.modifiedAt,
@@ -250,7 +250,7 @@ def upsert_obj(body: dict[str, Any]):
                     parent_obj_id,
                     name,
                     is_dir,
-                    is_binary,
+                    is_note,
                     suffix,
                     size_bytes,
                     modified_at,

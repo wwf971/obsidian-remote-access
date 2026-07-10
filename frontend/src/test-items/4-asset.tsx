@@ -78,7 +78,7 @@ const TestAsset = observer(() => {
               assetQueryText: stateAsset.assetQueryText,
               assetItems,
               assetObjIdSelected: stateAsset.assetObjIdSelected,
-              referenceItems: stateAsset.referenceItems,
+              refItems: stateAsset.refItems,
               isAssetReferencedOnly: stateAsset.isAssetReferencedOnly,
               assetControlScrollLeft: stateAsset.assetControlScrollLeft,
               isAssetMore: stateAsset.isAssetMore,
@@ -90,7 +90,7 @@ const TestAsset = observer(() => {
             }}
             config={{
               isAssetSearching: stateAsset.isAssetSearching,
-              isReferenceLoading: stateAsset.isReferenceLoading,
+              isRefLoading: stateAsset.isRefLoading,
             }}
             onEvent={(eventType, eventData) => {
               if (eventType === 'assetQueryChange') {

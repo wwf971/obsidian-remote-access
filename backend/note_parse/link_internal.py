@@ -19,12 +19,15 @@ def build_links_vault(vault_id: str, note_vault_path: str, text: str):
     for link_item in extract_vault_targets(text):
         link_text = link_item["linkText"]
         target_path = link_item["targetPath"]
-        obj_id = lookup_obj_id_for_vault_path(vault_id, note_vault_path, target_path)
+        resolved_path = resolve_link_target_to_vault_path(note_vault_path, target_path)
+        obj_id = lookup_obj_id_for_vault_path(vault_id, resolved_path)
+        path_for_link = resolve_markdown_note_path(vault_id, resolved_path)
         if not obj_id:
             continue
         links_vault.append(
             {
                 "linkText": link_text,
+                "targetPath": path_for_link or resolved_path,
                 "objId": obj_id,
                 "lineNo": link_item["lineNo"],
                 "lineText": link_item["lineText"],
@@ -68,8 +71,7 @@ def build_link_item(link_text: str, target_path: str, line_no: int, line_text: s
     }
 
 
-def lookup_obj_id_for_vault_path(vault_id: str, note_vault_path: str, link_target: str):
-    vault_path = resolve_link_target_to_vault_path(note_vault_path, link_target)
+def lookup_obj_id_for_vault_path(vault_id: str, vault_path: str):
     if not vault_path:
         return None
 
@@ -84,6 +86,21 @@ def lookup_obj_id_for_vault_path(vault_id: str, note_vault_path: str, link_targe
             return obj_id
 
     return None
+
+
+def resolve_markdown_note_path(vault_id: str, vault_path: str):
+    if not vault_path:
+        return ""
+    obj_id = find_obj_id_by_vault_path(vault_id, vault_path)
+    if obj_id:
+        return vault_path
+    leaf_name = vault_path.rstrip("/").split("/")[-1] if vault_path != "/" else ""
+    if leaf_name and "." not in leaf_name:
+        path_with_suffix = f"{vault_path.rstrip('/')}.md"
+        obj_id = find_obj_id_by_vault_path(vault_id, path_with_suffix)
+        if obj_id:
+            return path_with_suffix
+    return vault_path
 
 
 def resolve_link_target_to_vault_path(note_vault_path: str, link_target: str):

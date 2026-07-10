@@ -8,14 +8,16 @@ PostgreSQL is the source of truth for object metadata, tag names, and update sta
 
 The indexed objects include:
 
-- folder
-- text file
-- binary file
+- dir
+- note file
+- non-note file
 
 The basic type is stored as booleans:
 
 - `isDir`
-- `isBinary`
+- `isNote`
+
+`isNote` means "this file should have metadata and content indexed in the normal note index." It does not mean "text file" and it is not the inverse of "binary file".
 
 More detailed types are represented by tag ids in `tagsId`. The ids are random strings. Their names live in PostgreSQL.
 
@@ -44,7 +46,7 @@ The Elasticsearch document stores only ids:
   "objId": "9x4m2p7qk1",
   "vaultId": "a8k3n5p9r2",
   "isDir": false,
-  "isBinary": false,
+  "isNote": true,
   "tagsId": ["m4k8x2p1", "q7r5n9a3"],
   "name": "note.md",
   "path": "/folder/note.md",
@@ -132,7 +134,7 @@ Use fixed fields instead of a generic flattened JSON model because the searchabl
 - `path`
 - `contentLines.text`
 
-`contentLines` is empty or missing for folders and binary files.
+`contentLines` is empty or missing for dirs and non-note files.
 
 Use a lowercase character analyzer and `match_phrase`. This follows the experiment in `/Users/timwang/project/2025/elasticsearch-index/src/char_index`, especially the case-insensitive analyzer and `fvh` highlighter with `term_vector: with_positions_offsets`.
 
@@ -164,7 +166,7 @@ Recommended index body:
       "objId": { "type": "keyword" },
       "vaultId": { "type": "keyword" },
       "isDir": { "type": "boolean" },
-      "isBinary": { "type": "boolean" },
+      "isNote": { "type": "boolean" },
       "tagsId": { "type": "keyword" },
       "suffix": { "type": "keyword" },
       "isDeleted": { "type": "boolean" },
@@ -206,6 +208,7 @@ Recommended index body:
         "properties": {
           "linkText": { "type": "keyword" },
           "objId": { "type": "keyword" },
+          "targetPath": { "type": "keyword" },
           "lineNo": { "type": "integer" }
         }
       },
@@ -223,13 +226,28 @@ Recommended index body:
 
 For large vaults, set shard count from config instead of hardcoding `1`. The first local version can use one shard.
 
+## Mapping Invariants
+
+Some fields are not just storage fields. Query correctness depends on their Elasticsearch mapping:
+
+| Field | Required mapping | Why it matters |
+|---|---|---|
+| `isNote` | `boolean` | Note-only filters use `term: { isNote: true }`. If this is not mapped as boolean, note search and backlink lookup can return empty results. |
+| `linksVault` | `nested` | Each vault link occurrence must stay grouped with its own `objId`, `linkText`, and line fields. |
+| `linksVault.objId` | `keyword` | Backlink lookup is an exact nested `term` query by target object id. |
+| `linksVault.targetPath` | `keyword` | Forward-link display can keep the resolved vault path without affecting backlink matching. |
+
+`ensure_index()` must validate these mappings. Do not silently ignore mapping update failures. If a live index cannot accept the required mapping, recreate the index and re-index the vault.
+
+Backlink lookup should be one nested Elasticsearch query on `linksVault.objId` plus normal filters such as `vaultId` and `isNote`. Do not replace this with a scan over all note documents.
+
 ## Text Line Storage
 
 Text content should be stored in Elasticsearch, not PostgreSQL. PostgreSQL keeps metadata such as `name`, `path`, `sizeBytes`, `modifiedAt`, `contentHash`, `objVersion`, and index state.
 
-For text files, split text into `contentLines` before indexing. Search then returns matching lines instead of only saying that the object matched.
+For note files, split text into `contentLines` before indexing. Search then returns matching lines instead of only saying that the object matched.
 
-There are only three indexing result patterns:
+There are exactly three indexing result patterns:
 
 | Pattern | Elasticsearch document |
 |---|---|
@@ -237,9 +255,9 @@ There are only three indexing result patterns:
 | Index metadata only | Document has searchable metadata (`name`, `path`, `suffix`, `tagsId`, etc.) and empty `contentLines`. |
 | Index metadata and content | Document has searchable metadata and `contentLines` with text body lines. |
 
-Folders, binary assets, path-only mode, content-excluded text files, and text files with too many lines are reasons for `index metadata only`. They are not separate indexing behaviors.
+Dirs, non-note files, path-only mode, content-excluded note files, and note files with too many lines are reasons for `index metadata only`. They are not separate indexing behaviors.
 
-Elasticsearch has an index-level nested document limit. `contentLines`, `linksVault`, and `linksExternal` are nested fields. To avoid creating a document that exceeds the nested limit, files with more than 9000 text lines are indexed as metadata only. This keeps `name` and `path` searchable and avoids failing the scan task.
+Elasticsearch has an index-level nested document limit. `contentLines`, `linksVault`, and `linksExternal` are nested fields. To avoid creating a document that exceeds the nested limit, note files with more than 9000 text lines are indexed as metadata only. This keeps `name` and `path` searchable and avoids failing the scan task.
 
 Line splitting must recognize common line break forms:
 
@@ -356,7 +374,7 @@ obj (
   parentObjId text not null default '',
   name text not null,
   isDir boolean not null default false,
-  isBinary boolean not null default false,
+  isNote boolean not null default false,
   ...
 )
 ```
@@ -382,12 +400,12 @@ Type detection should be deterministic and stored in SQL before indexing.
 
 Rules:
 
-- Directories use `isDir = true` and `isBinary = false`.
-- Text files use `isDir = false` and `isBinary = false`.
-- Binary files use `isDir = false` and `isBinary = true`.
+- Dirs use `isDir = true` and `isNote = false`.
+- Note files use `isDir = false` and `isNote = true`.
+- Non-note files use `isDir = false` and `isNote = false`.
 - Detailed type is stored in `tagsId`.
 - Suffix maps to a type tag id.
-- Unknown suffixes should fall back to an unknown text tag id or unknown binary tag id based on text detection.
+- Unknown suffixes are non-note files unless the note suffix whitelist says otherwise.
 
 Suggested suffix map:
 

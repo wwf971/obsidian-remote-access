@@ -16,9 +16,9 @@ def _to_text(value: Any):
 
 def _attach_note_links(obj: dict[str, Any], text: str, vault_path: str, index_mode: str = "full"):
     is_dir = obj.get("isDir") is True
-    is_binary = obj.get("isBinary") is True
+    is_note = obj.get("isNote") is True
     is_path_only = _to_text(index_mode) == "pathOnly"
-    if is_dir or is_binary or is_path_only or not text:
+    if is_dir or not is_note or is_path_only or not text:
         return {**obj, "linksVault": [], "linksExternal": []}
     links = parse_markdown_note(_to_text(obj.get("vaultId")), vault_path, text)
     return {**obj, **links}

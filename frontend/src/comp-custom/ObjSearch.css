@@ -1,0 +1,231 @@
+.obj-search-root {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.obj-search-root-dropdown {
+  position: relative;
+  z-index: 20;
+}
+
+.obj-search-title {
+  font-size: var(--ui-font-size-section);
+  font-weight: 600;
+}
+
+.obj-search-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.obj-search-query {
+  flex: 1;
+  min-height: 28px;
+  max-height: 72px;
+  overflow-y: auto;
+  border: 1px solid var(--ui-border-color);
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 3px 5px;
+  outline: none;
+  color: var(--ui-text-primary);
+  user-select: text;
+}
+
+.obj-search-query:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ui-text-meta);
+}
+
+.obj-search-query:focus {
+  border-color: #7fa4d4;
+}
+
+.obj-search-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.obj-search-mode-row::-webkit-scrollbar {
+  display: none;
+}
+
+.obj-search-mode-btn {
+  flex: 0 0 auto;
+  min-height: 26px;
+  border: 1px solid var(--ui-border-color-soft);
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 2px 5px;
+  color: var(--ui-text-primary);
+}
+
+.obj-search-mode-btn.is-selected {
+  border-color: var(--ui-border-color);
+  background: var(--ui-surface-muted);
+}
+
+.obj-search-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.obj-search-root-dropdown .obj-search-body {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  border: 1px solid var(--ui-border-color-soft);
+  background: #ffffff;
+  padding: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.obj-search-results {
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--ui-border-color-soft);
+  border-bottom: 1px solid var(--ui-border-color-soft);
+}
+
+.obj-search-root-dropdown .obj-search-results {
+  max-height: 220px;
+  background: #ffffff;
+  border-bottom: none;
+}
+
+.obj-search-root-dropdown.obj-search-dropdown-height-sm .obj-search-results {
+  max-height: 160px;
+}
+
+.obj-search-root-dropdown.obj-search-dropdown-height-md .obj-search-results {
+  max-height: 220px;
+}
+
+.obj-search-root-dropdown.obj-search-dropdown-height-lg .obj-search-results {
+  max-height: 320px;
+}
+
+.obj-search-empty {
+  padding: 6px 0;
+  color: var(--ui-text-meta);
+  user-select: text;
+}
+
+.obj-search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 0;
+  border: none;
+  border-bottom: 1px solid var(--ui-border-color-soft);
+  background: transparent;
+  color: var(--ui-text-primary);
+  text-align: left;
+  user-select: text;
+}
+
+.obj-search-result.is-select-enabled {
+  cursor: pointer;
+}
+
+.obj-search-result:last-child {
+  border-bottom: none;
+}
+
+.obj-search-root-dropdown .obj-search-result {
+  gap: 2px;
+  padding: 3px 2px;
+}
+
+.obj-search-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.obj-search-title-action-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.obj-search-result-title {
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.obj-search-result-action {
+  flex: 0 0 auto;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-font-size-meta);
+}
+
+.obj-search-result.is-disabled {
+  color: var(--ui-text-meta);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.obj-search-result.is-disabled .obj-search-result-action {
+  display: none;
+}
+
+.obj-search-result-score,
+.obj-search-result-path,
+.obj-search-line-empty {
+  font-size: var(--ui-font-size-meta);
+  color: var(--ui-text-secondary);
+}
+
+.obj-search-result-path {
+  overflow-wrap: anywhere;
+}
+
+.obj-search-line-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.obj-search-line {
+  display: flex;
+  gap: 5px;
+  font-size: var(--ui-font-size-meta);
+}
+
+.obj-search-line-no {
+  min-width: 34px;
+  color: var(--ui-text-meta);
+  text-align: right;
+}
+
+.obj-search-line-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.obj-search-highlight {
+  background: #fff1a8;
+  color: #2b2b2b;
+}

@@ -163,7 +163,7 @@ Body:
 
 ## Objects
 
-Objects can be folders, text files, or binary files.
+Objects can be dirs, note files, or non-note files.
 
 ### `POST /obj/list`
 
@@ -200,7 +200,7 @@ Body:
   "parentObjId": "m4k8x2p1q9ab",
   "name": "note.md",
   "isDir": false,
-  "isBinary": false,
+  "isNote": true,
   "suffix": ".md",
   "sizeBytes": 123,
   "modifiedAt": "2026-06-16T22:00:00+09:00",
@@ -258,7 +258,7 @@ Body:
 
 ### `POST /index/obj/process`
 
-Processes one object index message. For text files, pass text in the request. Path is computed from the SQL tree unless `vaultPath` is passed (scan passes it for efficiency). Set `indexMode` to `pathOnly` to index only name and path.
+Processes one object index message. For note files, pass text in the request. Path is computed from the SQL tree unless `vaultPath` is passed (scan passes it for efficiency). Set `indexMode` to `pathOnly` to index only name and path.
 
 Body:
 
@@ -276,7 +276,7 @@ Body:
 
 ## Update
 
-Local update reads one vault-relative path from the request, converts to SMB path via `vault.pathRoot`, compares with PostgreSQL tree, and enqueues index work when metadata changed.
+Local update reads one vault-relative path from the request, converts to SMB path via `vault.pathRoot`, compares with PostgreSQL tree, and writes/indexes when metadata changed. Set `isForceRecreate: true` to write and index even when remote metadata looks unchanged.
 
 ### `POST /update/file`
 
@@ -288,11 +288,15 @@ Updates one file. Body `path` is vault-relative (example: `/notes/daily.md`).
   "path": "/notes/daily.md",
   "isIndexNow": true,
   "isCheckMissingItems": false,
+  "isForceRecreate": false,
+  "indexMode": "full",
   "maxObjCount": 100000
 }
 ```
 
 When `isCheckMissingItems` is true and the file no longer exists under the parent folder on SMB, the matching SQL row is soft-deleted.
+
+`isForceRecreate: true` bypasses unchanged detection. For full note indexing, the file text is downloaded and note links are parsed again. With `indexMode: pathOnly`, only metadata is recreated in SQL and Elasticsearch, and existing content hash is preserved.
 
 ### Scan/index result patterns
 
@@ -304,11 +308,11 @@ Scan and update use three result patterns:
 | Index metadata only | PostgreSQL metadata is stored, and Elasticsearch stores searchable metadata with empty `contentLines`. |
 | Index metadata and content | PostgreSQL metadata is stored, and Elasticsearch stores searchable metadata plus text `contentLines`. |
 
-`isIndexNow: true` controls whether indexing happens inside the update request. `indexMode: pathOnly` forces the `index metadata only` pattern for indexed files and folders.
+`isIndexNow: true` controls whether indexing happens inside the update request. `indexMode: pathOnly` forces the `index metadata only` pattern for indexed files and dirs. `isForceRecreate: true` changes unchanged items from `Skip fully` to an index/write pattern.
 
-Reasons such as `folder`, `binary`, `pathOnly`, and `contentExcluded` explain why `index metadata only` was selected. They are not separate behavior patterns.
+Reasons such as `dir`, `nonNote`, `pathOnly`, and `contentExcluded` explain why `index metadata only` was selected. They are not separate behavior patterns.
 
-Reason `tooManyLines` also selects `index metadata only`. It protects scan/update from Elasticsearch nested document limits when one text file has too many lines.
+Reason `tooManyLines` also selects `index metadata only`. It protects scan/update from Elasticsearch nested document limits when one note file has too many lines.
 
 ### `POST /update/file/path-only`
 
@@ -325,6 +329,7 @@ Updates one folder. Body `path` is vault-relative. Directory paths end with `/`.
   "isRecursive": false,
   "isIndexNow": true,
   "isCheckMissingItems": false,
+  "isForceRecreate": false,
   "maxObjCount": 100000
 }
 ```
@@ -391,7 +396,16 @@ scan_exclude:
 
 Files under `scan_exclude.content` are upserted and indexed with searchable `name` and `path`, but empty `contentLines`.
 
-**Whitelist mode**: set non-empty `scan_include.file_suffixes`. Only matching files are upserted and indexed. `scan_exclude.all.folder_names` still applies (excluded folders are not descended into). `scan_exclude.all.file_suffixes` is ignored for files in whitelist mode.
+**Note suffix whitelist**: `scan_note.file_suffixes` decides which tracked files are note files. Matching files get `isNote = true` and can be indexed with content. Other tracked files get `isNote = false` and use metadata-only indexing.
+
+```yaml
+scan_note:
+  file_suffixes:
+    - .md
+    - .markdown
+```
+
+**Tracking whitelist mode**: set non-empty `scan_include.file_suffixes`. Only matching files are upserted and indexed. `scan_exclude.all.folder_names` still applies (excluded dirs are not descended into). `scan_exclude.all.file_suffixes` is ignored for files in whitelist mode.
 
 ```yaml
 scan_include:

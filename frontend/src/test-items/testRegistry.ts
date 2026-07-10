@@ -4,6 +4,7 @@ import TestDatabaseSchema from './0b-database-schema'
 import TestObsidianAccessPoints from './2a-obsidian-access-points'
 import TestIndexUpdateSearch from './2b-index-update-search'
 import TestAsset from './4-asset'
+import TestRef from './5-reference'
 import { vaultStore } from '../store/vaultStore'
 
 export type TestItemDef = {
@@ -53,6 +54,14 @@ export const testItems: TestItemDef[] = [
     description: 'Search indexed assets and inspect notes with line references to the selected asset.',
     component: TestAsset,
     initialize: () => vaultStore.initializeTestItem('4'),
+  },
+  {
+    key: '5-reference',
+    testIndex: '5',
+    label: '5 reference',
+    description: 'Inspect forward links and backlinks for one indexed note, then jump across references.',
+    component: TestRef,
+    initialize: () => vaultStore.initializeTestItem('5'),
   },
 ]
 

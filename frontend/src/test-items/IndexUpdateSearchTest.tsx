@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { observer } from 'mobx-react-lite'
 import { MessageBar } from '@wwf971/react-comp-misc'
 import { SmbFolderExplorer, SmbMarkdownTextEditor } from '@wwf971/file-access-smb'
-import ObjSearchPanel from '../comp-custom/ObjSearchPanel'
+import ObjSearch from '../comp-custom/ObjSearch'
 import TaskProgressPanel from '../comp-custom/TaskProgressPanel'
 import { buildMessageBarItems } from '../comp-custom/messageBarItems'
 import { getObsidianAccessPointSourceLabel, vaultStore } from '../store/vaultStore'
@@ -139,7 +139,7 @@ const IndexUpdateSearchTest = observer(({
                         className="ui-control-btn"
                         disabled={stateIndex?.isUpdatingIndex}
                         onClick={() => {
-                          void vaultStore.requestUpdateIndexSelected(itemSelected.vaultId, { indexMode: 'full' })
+                          void vaultStore.requestUpdateIndexSelected(itemSelected.vaultId)
                         }}
                       >
                         Update
@@ -149,10 +149,21 @@ const IndexUpdateSearchTest = observer(({
                         className="ui-control-btn"
                         disabled={stateIndex?.isUpdatingIndex}
                         onClick={() => {
-                          void vaultStore.requestUpdateIndexSelected(itemSelected.vaultId, { indexMode: 'pathOnly' })
+                          void vaultStore.requestUpdateIndexSelected(itemSelected.vaultId, { isForceRecreate: true })
                         }}
                       >
-                        Update(path only)
+                        Recreate
+                      </button>
+                      <button
+                        type="button"
+                        className={`test-item-index-update-check-btn ${stateIndex?.isIndexPathOnly ? 'is-checked' : ''}`}
+                        disabled={stateIndex?.isUpdatingIndex}
+                        onClick={() => {
+                          vaultStore.setIndexUpdateIsPathOnly(itemSelected.vaultId, stateIndex?.isIndexPathOnly !== true)
+                        }}
+                      >
+                        <span className="test-item-index-update-check-box" />
+                        <span>Path Only</span>
                       </button>
                       <button
                         type="button"
@@ -234,16 +245,28 @@ const IndexUpdateSearchTest = observer(({
           >
             Clear Database And Index
           </button>
+          <button
+            type="button"
+            className="ui-control-btn is-danger"
+            disabled={!itemSelected || stateIndex?.isClearingIndexData}
+            onClick={() => {
+              if (itemSelected) {
+                void vaultStore.requestReinitDatabaseAndIndex(itemSelected.vaultId)
+              }
+            }}
+          >
+            Re-initialize Database And Index
+          </button>
           <MessageBar
             data={{
               messageState: {
                 status: stateIndex?.clearMessageStatus || 'idle',
                 messageText: stateIndex?.clearMessageText || '',
               },
-              idleText: 'clears objects, tasks, index queue, and search index docs for selected vault',
+              idleText: 'clear or re-initialize database/index data for selected vault',
               contentItems: buildMessageBarItems(
                 stateIndex?.clearMessageText || '',
-                'clears objects, tasks, index queue, and search index docs for selected vault',
+                'clear or re-initialize database/index data for selected vault',
               ),
             }}
             config={{
@@ -263,7 +286,7 @@ const IndexUpdateSearchTest = observer(({
       <hr className="ui-divider" />
 
       <div className="test-item-index-update-section">
-        <ObjSearchPanel
+        <ObjSearch
           data={{
             titleText: searchTitleText,
             queryText: stateIndex?.searchQueryText || '',

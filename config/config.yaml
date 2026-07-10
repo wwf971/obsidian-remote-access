@@ -47,7 +47,14 @@ scan_exclude:
       - .css
       - .js
 
-# Whitelist mode: when file_suffixes is non-empty, only matching files are tracked.
+# Note suffix whitelist: matching files are note files and get metadata + content indexing.
+# Other tracked files are non-note files and get metadata-only indexing.
+scan_note:
+  file_suffixes:
+    - .md
+    - .markdown
+
+# Tracking whitelist mode: when file_suffixes is non-empty, only matching files are tracked.
 # scan_exclude.all.folder_names still applies. Example for md + jpeg/png only:
 # scan_include:
 #   file_suffixes:

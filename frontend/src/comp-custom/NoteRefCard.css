@@ -1,0 +1,91 @@
+.note-ref-card-root {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--ui-border-color-soft);
+  user-select: text;
+}
+
+.note-ref-card-root.is-card-action-enabled {
+  cursor: pointer;
+}
+
+.note-ref-card-root.is-card-action-enabled:hover {
+  background: var(--ui-surface-section);
+}
+
+.note-ref-card-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.note-ref-card-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.note-ref-card-action-btn {
+  flex: 0 0 auto;
+}
+
+.note-ref-card-path,
+.note-ref-card-empty {
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-font-size-meta);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.note-ref-card-empty {
+  color: var(--ui-text-meta);
+}
+
+.note-ref-card-line-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.note-ref-card-line {
+  display: flex;
+  gap: 5px;
+  font-size: var(--ui-font-size-meta);
+}
+
+.note-ref-card-line-no {
+  min-width: 34px;
+  color: var(--ui-text-meta);
+  text-align: right;
+}
+
+.note-ref-card-line-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note-ref-card-highlight,
+.note-ref-card-mention-btn {
+  background: #fff1a8;
+  color: #2b2b2b;
+}
+
+.note-ref-card-mention-btn {
+  border: none;
+  border-radius: 2px;
+  padding: 0 2px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.note-ref-card-mention-btn:hover {
+  background: #ffe373;
+}

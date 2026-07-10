@@ -111,15 +111,19 @@ def find_obj_id_by_vault_path(vault_id: str, vault_path: str):
     from obj_service import get_obj_by_parent_name
 
     vault_id_text = _to_text(vault_id)
-    segments, _is_dir = parse_vault_path_for_lookup(vault_path)
+    segments, is_dir = parse_vault_path_for_lookup(vault_path)
     if not segments:
         return ""
 
     parent_obj_id = ""
     row = None
-    for segment in segments:
+    for index, segment in enumerate(segments):
         row = get_obj_by_parent_name(vault_id_text, parent_obj_id, segment)
         if not row:
+            return None
+        is_segment_final = index == len(segments) - 1
+        is_dir_expected = is_dir if is_segment_final else True
+        if row.get("isDir") is not is_dir_expected:
             return None
         parent_obj_id = _to_text(row.get("objId"))
     return _to_text(row.get("objId")) if row else None

@@ -12,10 +12,15 @@ from db import get_dir_base
 
 LINE_BREAK_RE = re.compile(r"\r\n|\n|\r")
 NESTED_OBJECT_INDEX_LIMIT = 9000
+INNER_HIT_SIZE_LIMIT = 100
 
 
 def _to_text(value: Any):
     return str(value or "").strip()
+
+
+def _inner_hit_size(value: Any, default_value: int = 50):
+    return min(max(1, _to_int(value, default_value)), INNER_HIT_SIZE_LIMIT)
 
 
 def _normalize_es_item(item_key: str, raw_item: dict[str, Any]):
@@ -119,7 +124,7 @@ def build_index_body():
                 "objId": {"type": "keyword"},
                 "vaultId": {"type": "keyword"},
                 "isDir": {"type": "boolean"},
-                "isBinary": {"type": "boolean"},
+                "isNote": {"type": "boolean"},
                 "tagsId": {"type": "keyword"},
                 "suffix": {"type": "keyword"},
                 "isDeleted": {"type": "boolean"},
@@ -162,24 +167,46 @@ def ensure_index():
     es = create_es_client()
     index_name = es_config["index_name"]
     if es.indices.exists(index=index_name):
-        try:
-            es.indices.put_mapping(
-                index=index_name,
-                body={
-                    "properties": {
-                        "linksVault": {
-                            "properties": {
-                                "lineNo": {"type": "integer"},
-                            },
+        es.indices.put_mapping(
+            index=index_name,
+            body={
+                "properties": {
+                    "isNote": {"type": "boolean"},
+                },
+            },
+        )
+        es.indices.put_mapping(
+            index=index_name,
+            body={
+                "properties": {
+                    "linksVault": {
+                        "type": "nested",
+                        "properties": {
+                            "lineNo": {"type": "integer"},
+                            "targetPath": {"type": "keyword"},
                         },
                     },
                 },
-            )
-        except Exception:
-            pass
+            },
+        )
+        _validate_index_mapping(es, index_name)
         return {"indexName": index_name, "isCreated": False}
     es.indices.create(index=index_name, body=build_index_body())
+    _validate_index_mapping(es, index_name)
     return {"indexName": index_name, "isCreated": True}
+
+
+def _validate_index_mapping(es, index_name: str):
+    mapping = es.indices.get_mapping(index=index_name)
+    properties = ((mapping.get(index_name) or {}).get("mappings") or {}).get("properties") or {}
+    if (properties.get("isNote") or {}).get("type") != "boolean":
+        raise RuntimeError("Elasticsearch mapping error: isNote must be boolean")
+    links_vault = properties.get("linksVault") or {}
+    if links_vault.get("type") != "nested":
+        raise RuntimeError("Elasticsearch mapping error: linksVault must be nested")
+    links_properties = links_vault.get("properties") or {}
+    if (links_properties.get("objId") or {}).get("type") != "keyword":
+        raise RuntimeError("Elasticsearch mapping error: linksVault.objId must be keyword")
 
 
 def clear_es_vault(vault_id: str):
@@ -252,7 +279,7 @@ def _format_es_date(value: Any):
 
 def build_es_doc(obj: dict[str, Any], tags_id: list[str], text: str = "", vault_path: str = "", index_mode: str = "full"):
     is_dir = obj.get("isDir") is True
-    is_binary = obj.get("isBinary") is True
+    is_note = obj.get("isNote") is True
     is_path_only = _to_text(index_mode) == "pathOnly"
     links_vault = list(obj.get("linksVault") or [])
     links_external = list(obj.get("linksExternal") or [])
@@ -260,7 +287,7 @@ def build_es_doc(obj: dict[str, Any], tags_id: list[str], text: str = "", vault_
         "objId": str(obj.get("objId") or ""),
         "vaultId": str(obj.get("vaultId") or ""),
         "isDir": is_dir,
-        "isBinary": is_binary,
+        "isNote": is_note,
         "tagsId": tags_id,
         "suffix": str(obj.get("suffix") or ""),
         "isDeleted": obj.get("isDeleted") is True,
@@ -273,7 +300,7 @@ def build_es_doc(obj: dict[str, Any], tags_id: list[str], text: str = "", vault_
         "linksVault": links_vault,
         "linksExternal": links_external,
     }
-    if not is_dir and not is_binary and not is_path_only:
+    if not is_dir and is_note and not is_path_only:
         content_lines = split_text_lines(text)
         nested_count = len(content_lines) + len(links_vault) + len(links_external)
         if nested_count <= NESTED_OBJECT_INDEX_LIMIT:
@@ -357,8 +384,8 @@ def build_search_query(body: dict[str, Any]):
         filter_items.append({"terms": {"tagsId": tags_id_include}})
     if obj_ids:
         filter_items.append({"terms": {"objId": obj_ids}})
-    if "isBinary" in body:
-        filter_items.append({"term": {"isBinary": body.get("isBinary") is True}})
+    if "isNote" in body:
+        filter_items.append({"term": {"isNote": body.get("isNote") is True}})
     if "isDir" in body:
         filter_items.append({"term": {"isDir": body.get("isDir") is True}})
 
@@ -388,7 +415,7 @@ def build_search_query(body: dict[str, Any]):
                                 "contentLines.text",
                             ],
                             "sort": [{"contentLines.lineNo": "asc"}],
-                            "size": int(body.get("lineSize") or 20),
+                            "size": _inner_hit_size(body.get("lineSize"), 20),
                             "highlight": {
                                 "pre_tags": ["[[HIGHLIGHT_START]]"],
                                 "post_tags": ["[[HIGHLIGHT_END]]"],
@@ -444,7 +471,7 @@ def count_asset_references(asset_obj_id: str, vault_id: str = ""):
         return 0
     filter_items = [
         {"term": {"isDeleted": False}},
-        {"term": {"isBinary": False}},
+        {"term": {"isNote": True}},
         {
             "nested": {
                 "path": "linksVault",
@@ -516,7 +543,7 @@ def search_obj(body: dict[str, Any]):
                 "name": source.get("name"),
                 "path": source.get("path"),
                 "isDir": source.get("isDir") is True,
-                "isBinary": source.get("isBinary") is True,
+                "isNote": source.get("isNote") is True,
                 "suffix": source.get("suffix") or "",
                 "sizeBytes": int(source.get("sizeBytes") or 0),
                 "score": hit.get("_score"),
@@ -542,7 +569,7 @@ def search_assets(body: dict[str, Any]):
         raise RuntimeError("enter asset search text, or enable referenced only")
     body_next = {
         **body,
-        "isBinary": True,
+        "isNote": False,
         "isDir": False,
         "isContentSearchDisabled": True,
         "isHighlightDisabled": True,
@@ -559,7 +586,7 @@ def list_referenced_asset_buckets(vault_id: str, size: int):
     ensure_index()
     filter_items = [
         {"term": {"isDeleted": False}},
-        {"term": {"isBinary": False}},
+        {"term": {"isNote": True}},
     ]
     vault_id_text = _to_text(vault_id)
     if vault_id_text:
@@ -640,16 +667,24 @@ def search_asset_references(body: dict[str, Any]):
     ensure_index()
     es = create_es_client()
     asset_obj_id = _to_text(body.get("assetObjId") or body.get("objId"))
-    if not asset_obj_id:
+    asset_obj_ids = [_to_text(item) for item in body.get("objIds") or [] if _to_text(item)]
+    if asset_obj_id:
+        asset_obj_ids.insert(0, asset_obj_id)
+    asset_obj_ids = list(dict.fromkeys(asset_obj_ids))
+    if not asset_obj_ids:
         raise RuntimeError("assetObjId is required")
     vault_id = _to_text(body.get("vaultId"))
+    obj_id_query = (
+        {"term": {"linksVault.objId": asset_obj_ids[0]}}
+        if len(asset_obj_ids) == 1
+        else {"terms": {"linksVault.objId": asset_obj_ids}}
+    )
     filter_items = [
         {"term": {"isDeleted": False}},
-        {"term": {"isBinary": False}},
         {
             "nested": {
                 "path": "linksVault",
-                "query": {"term": {"linksVault.objId": asset_obj_id}},
+                "query": obj_id_query,
                 "inner_hits": {
                     "_source": [
                         "linksVault.linkText",
@@ -657,7 +692,7 @@ def search_asset_references(body: dict[str, Any]):
                         "linksVault.lineNo",
                         "linksVault.lineText",
                     ],
-                    "size": int(body.get("lineSize") or 50),
+                    "size": _inner_hit_size(body.get("lineSize"), 50),
                 },
             },
         },
@@ -676,6 +711,14 @@ def search_asset_references(body: dict[str, Any]):
             "sort": [{"path.keyword": "asc"}],
         },
     )
+    items = _build_reference_items_from_hits(result)
+    return {
+        "total": result.get("hits", {}).get("total", {}),
+        "items": items,
+    }
+
+
+def _build_reference_items_from_hits(result: dict[str, Any]):
     items = []
     for hit in result.get("hits", {}).get("hits", []):
         source = hit.get("_source") or {}
@@ -697,10 +740,186 @@ def search_asset_references(body: dict[str, Any]):
                 "vaultId": source.get("vaultId"),
                 "name": source.get("name"),
                 "path": source.get("path"),
+                "isNote": source.get("isNote") is True,
                 "lineItems": line_items,
             }
         )
+    return items
+
+
+def get_note_references(body: dict[str, Any]):
+    ensure_index()
+    es = create_es_client()
+    vault_id = _to_text(body.get("vaultId"))
+    obj_id = _to_text(body.get("objId"))
+    path = _normalize_vault_path_text(body.get("path"))
+    if not vault_id:
+        raise RuntimeError("vaultId is required")
+    if not obj_id and not path:
+        raise RuntimeError("path is required")
+
+    source = _get_reference_source(es, vault_id, obj_id, path)
+    if not source:
+        raise RuntimeError("note not found in index")
+    if source.get("isNote") is not True:
+        raise RuntimeError("path must point to one note file")
+
+    current_obj_id = _to_text(source.get("objId"))
+    current_obj_ids = _get_reference_obj_ids_by_path(es, vault_id, _to_text(source.get("path"))) if path else []
+    if current_obj_id:
+        current_obj_ids.insert(0, current_obj_id)
+    current_obj_ids = list(dict.fromkeys([obj_id for obj_id in current_obj_ids if obj_id]))
+    link_items = source.get("linksVault") if isinstance(source.get("linksVault"), list) else []
+    forward_items = _build_forward_reference_items(es, vault_id, link_items)
+    backlink_items = search_asset_references({
+        "vaultId": vault_id,
+        "objIds": current_obj_ids,
+        "size": int(body.get("size") or 50),
+        "lineSize": int(body.get("lineSize") or 100),
+    })["items"]
     return {
-        "total": result.get("hits", {}).get("total", {}),
-        "items": items,
+        "currentItem": _build_reference_obj_item(source),
+        "forwardItems": forward_items,
+        "backlinkItems": backlink_items,
+    }
+
+
+def _normalize_vault_path_text(value: Any):
+    text = _to_text(value).replace("\\", "/")
+    if not text:
+        return ""
+    while "//" in text:
+        text = text.replace("//", "/")
+    if not text.startswith("/"):
+        text = f"/{text}"
+    return text
+
+
+def _get_reference_source(es, vault_id: str, obj_id: str, path: str):
+    if obj_id:
+        try:
+            result = es.get(index=es_config["index_name"], id=obj_id)
+        except Exception:
+            return None
+        source = result.get("_source") or {}
+        if _to_text(source.get("vaultId")) == vault_id and source.get("isDeleted") is not True:
+            return source
+        return None
+
+    result = es.search(
+        index=es_config["index_name"],
+        body={
+            "size": 1,
+            "query": {
+                "bool": {
+                    "filter": [
+                        {"term": {"vaultId": vault_id}},
+                        {"term": {"path.keyword": path}},
+                        {"term": {"isDeleted": False}},
+                    ],
+                },
+            },
+        },
+    )
+    hits = result.get("hits", {}).get("hits", [])
+    if not hits:
+        return None
+    return hits[0].get("_source") or {}
+
+
+def _get_reference_obj_ids_by_path(es, vault_id: str, path: str):
+    path_text = _to_text(path)
+    if not path_text:
+        return []
+    result = es.search(
+        index=es_config["index_name"],
+        body={
+            "size": 20,
+            "_source": ["objId"],
+            "query": {
+                "bool": {
+                    "filter": [
+                        {"term": {"vaultId": vault_id}},
+                        {"term": {"path.keyword": path_text}},
+                        {"term": {"isDeleted": False}},
+                    ],
+                },
+            },
+        },
+    )
+    return [
+        _to_text((hit.get("_source") or {}).get("objId"))
+        for hit in result.get("hits", {}).get("hits", [])
+        if _to_text((hit.get("_source") or {}).get("objId"))
+    ]
+
+
+def _build_reference_obj_item(source: dict[str, Any]):
+    return {
+        "objId": source.get("objId"),
+        "vaultId": source.get("vaultId"),
+        "name": source.get("name"),
+        "path": source.get("path"),
+        "isDir": source.get("isDir") is True,
+        "isNote": source.get("isNote") is True,
+        "suffix": source.get("suffix") or "",
+        "sizeBytes": int(source.get("sizeBytes") or 0),
+    }
+
+
+def _build_forward_reference_items(es, vault_id: str, link_items: list[dict[str, Any]]):
+    line_items_by_obj_id: dict[str, list[dict[str, Any]]] = {}
+    obj_ids = []
+    for link_item in link_items:
+        obj_id = _to_text(link_item.get("objId"))
+        if not obj_id:
+            continue
+        if obj_id not in line_items_by_obj_id:
+            line_items_by_obj_id[obj_id] = []
+            obj_ids.append(obj_id)
+        line_items_by_obj_id[obj_id].append(
+            {
+                "lineNo": link_item.get("lineNo"),
+                "lineText": link_item.get("lineText") or "",
+                "linkText": link_item.get("linkText") or "",
+                "targetPath": link_item.get("targetPath") or "",
+            }
+        )
+
+    source_by_obj_id = _get_reference_sources_by_obj_id(es, vault_id, obj_ids)
+    items = []
+    for obj_id in obj_ids:
+        source = source_by_obj_id.get(obj_id) or {"objId": obj_id, "vaultId": vault_id}
+        line_items = sorted(line_items_by_obj_id[obj_id], key=lambda item: int(item.get("lineNo") or 0))
+        item = _build_reference_obj_item(source)
+        if not item.get("path") and line_items:
+            item["path"] = line_items[0].get("targetPath") or ""
+        item["lineItems"] = line_items
+        items.append(item)
+    return items
+
+
+def _get_reference_sources_by_obj_id(es, vault_id: str, obj_ids: list[str]):
+    obj_id_items = [_to_text(obj_id) for obj_id in obj_ids if _to_text(obj_id)]
+    if not obj_id_items:
+        return {}
+    result = es.search(
+        index=es_config["index_name"],
+        body={
+            "size": len(obj_id_items),
+            "query": {
+                "bool": {
+                    "filter": [
+                        {"term": {"vaultId": vault_id}},
+                        {"terms": {"objId": obj_id_items}},
+                        {"term": {"isDeleted": False}},
+                    ],
+                },
+            },
+        },
+    )
+    return {
+        _to_text((hit.get("_source") or {}).get("objId")): hit.get("_source") or {}
+        for hit in result.get("hits", {}).get("hits", [])
+        if _to_text((hit.get("_source") or {}).get("objId"))
     }
