@@ -1,0 +1,57 @@
+.tab-path-title-root {
+  height: 30px;
+  min-height: 30px;
+  box-sizing: border-box;
+}
+
+.tab-path-title-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid #c7d3e8;
+  border-radius: 2px;
+  background: #ffffff;
+  padding: 2px 5px;
+  color: #243b61;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.tab-path-title-edit-row.is-pending {
+  background: #f2f4f7;
+  color: #7a8798;
+}
+
+.tab-path-title-parent {
+  flex-shrink: 0;
+  color: #60718a;
+  white-space: nowrap;
+}
+
+.tab-path-title-edit {
+  min-width: 24px;
+  flex: 1;
+  outline: none;
+  border-bottom: 1px solid #8fa8cc;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.tab-path-title-edit[contenteditable='false'] {
+  border-bottom-color: transparent;
+}
+
+.tab-path-title-pending {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tab-path-title-error {
+  max-width: 220px;
+  flex-shrink: 1;
+  color: #8c2a2a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

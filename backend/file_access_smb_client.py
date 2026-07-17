@@ -246,7 +246,17 @@ class FileAccessSmbClient:
             },
         )
 
-    def download_file_bytes(self, file_access_point_id: str, path: str):
+    def rename_path(self, file_access_point_id: str, path: str, name_next: str):
+        return self._post_json(
+            "/fap-smb-external/explore/rename",
+            {
+                "fileAccessPointId": file_access_point_id,
+                "path": path,
+                "nextName": name_next,
+            },
+        )
+
+    def download_file_bytes(self, file_access_point_id: str, path: str, max_size_bytes: int = 0):
         response = requests.post(
             f"{self.base_url}/fap-smb-external/explore/download",
             json=self._with_auth_token(
@@ -257,6 +267,7 @@ class FileAccessSmbClient:
             ),
             headers=self._headers(),
             timeout=120,
+            stream=True,
         )
         response.raise_for_status()
         content_type = response.headers.get("content-type") or ""
@@ -264,7 +275,21 @@ class FileAccessSmbClient:
             data = response.json()
             if int(data.get("code", -1)) != 0:
                 raise RuntimeError(data.get("message") or "file download failed")
-        return response.content
+        size_limit = max(0, int(max_size_bytes or 0))
+        size_header = int(response.headers.get("content-length") or 0)
+        if size_limit and size_header > size_limit:
+            response.close()
+            raise RuntimeError(f"file is larger than {size_limit} bytes")
+        content = bytearray()
+        for chunk in response.iter_content(chunk_size=256 * 1024):
+            if not chunk:
+                continue
+            content.extend(chunk)
+            if size_limit and len(content) > size_limit:
+                response.close()
+                raise RuntimeError(f"file is larger than {size_limit} bytes")
+        response.close()
+        return bytes(content)
 
 
 def create_file_access_smb_client(endpoint_id: str = ""):

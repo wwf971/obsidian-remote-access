@@ -1,4 +1,4 @@
-import IndexUpdateSearchTest from './IndexUpdateSearchTest'
+import IndexUpdateSearchTest from './2b-index-update-search-test'
 
 const TestIndexUpdateSearch = () => (
   <IndexUpdateSearchTest

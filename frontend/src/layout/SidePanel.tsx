@@ -1,75 +1,57 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { observer } from 'mobx-react-lite'
 import { TreeView } from '@wwf971/react-comp-misc'
-import { getObsidianAccessPointSourceLabel, vaultStore } from '../store/vaultStore'
+import { mainWorkspaceStore } from '../store/mainWorkspaceStore'
+import { sideBarTreeStore } from '../store/sideBarTreeStore'
 import './MainLayout.css'
 
 const SidePanel = observer(() => {
   const TreeViewComp = TreeView as any
-  const [isRootExpanded, setIsRootExpanded] = useState(true)
+  const panelRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    void vaultStore.initializeTestItem('2a')
-  }, [])
-
-  const treeData = useMemo(() => {
-    const accessPointIds = vaultStore.obsidianAccessPointItems.map((item) => `obsidianAccessPoint:${item.vaultId}`)
-    const itemDataById: Record<string, any> = {
-      obsidianAccessPoints: {
-        id: 'obsidianAccessPoints',
-        text: `Obsidian Access Points (${vaultStore.obsidianAccessPointItems.length})`,
-        isLeaf: false,
-        isExpanded: isRootExpanded,
-        childrenIds: accessPointIds,
-        childrenLoadState: vaultStore.getTestState('2a').isLoadingAccessPoints ? 'loading' : 'loaded',
-      },
-    }
-    vaultStore.obsidianAccessPointItems.forEach((item) => {
-      itemDataById[`obsidianAccessPoint:${item.vaultId}`] = {
-        id: `obsidianAccessPoint:${item.vaultId}`,
-        text: `${item.name} [${getObsidianAccessPointSourceLabel(item)}]`,
-        isLeaf: true,
-        isExpanded: false,
-        childrenIds: [],
-        childrenLoadState: 'loaded',
-        vaultId: item.vaultId,
+    const itemPseudoId = sideBarTreeStore.itemPseudoIdReveal
+    const panelElement = panelRef.current
+    if (!itemPseudoId || !panelElement) return
+    let frameId = 0
+    let countAttempt = 0
+    const revealItem = () => {
+      const rowElement = panelElement.querySelector(`[data-tree-item-id="${CSS.escape(itemPseudoId)}"]`)
+      if (rowElement instanceof HTMLElement) {
+        rowElement.scrollIntoView({ block: 'nearest' })
+        sideBarTreeStore.clearItemReveal(itemPseudoId)
+        return
       }
-    })
-    return {
-      itemRootIds: ['obsidianAccessPoints'],
-      itemDataById,
+      countAttempt += 1
+      if (countAttempt < 4) {
+        frameId = window.requestAnimationFrame(revealItem)
+      }
     }
-  }, [
-    isRootExpanded,
-    vaultStore.obsidianAccessPointItems,
-    vaultStore.getTestState('2a').isLoadingAccessPoints,
-  ])
+    revealItem()
+    return () => window.cancelAnimationFrame(frameId)
+  }, [sideBarTreeStore.itemPseudoIdReveal])
+
+  const itemPseudoIdFocused = sideBarTreeStore.itemPseudoIdFocused
 
   return (
-    <div className="side-panel-root">
-      <div className="side-panel-title">vault tree</div>
+    <div className="side-panel-root" ref={panelRef}>
+      <div className="side-panel-title">vault files</div>
+      <div className="side-panel-tree">
       <TreeViewComp
-        data={{
-          itemRootIds: treeData.itemRootIds,
-          itemDataById: treeData.itemDataById,
-          itemSelectedId: vaultStore.vaultIdSelected ? `obsidianAccessPoint:${vaultStore.vaultIdSelected}` : 'obsidianAccessPoints',
+        data={sideBarTreeStore.treeViewData}
+        config={{
+          indentPx: 10,
+          getItemRowClassName: (itemData: any) => {
+            const item = itemData?.sourceData
+            return [
+              item?.itemParentPseudoId ? '' : 'side-panel-tree-vault-row',
+              item?.itemPseudoId === itemPseudoIdFocused ? 'side-panel-tree-focused-row' : '',
+            ].filter(Boolean).join(' ')
+          },
         }}
-        onEvent={async (eventType: string, eventData: any) => {
-          if (eventType === 'toggleExpand') {
-            const itemId = `${eventData?.itemId ?? ''}`
-            if (itemId === 'obsidianAccessPoints') {
-              setIsRootExpanded(eventData?.nextIsExpanded === true)
-            }
-            return { code: 0 }
-          }
-          if (eventType !== 'itemClick') return { code: 0 }
-          const itemData = eventData?.itemData
-          if (itemData?.vaultId) {
-            vaultStore.setVaultIdSelected(String(itemData.vaultId))
-          }
-          return { code: 0 }
-        }}
+        onEvent={mainWorkspaceStore.handleTreeEvent}
       />
+      </div>
     </div>
   )
 })

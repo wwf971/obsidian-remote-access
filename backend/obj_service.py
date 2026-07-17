@@ -316,6 +316,62 @@ def get_obj(obj_id: str, is_attach_path: bool = True):
     return run_in_transaction(action)
 
 
+def rename_obj_file(obj_id: str, name_next: str):
+    obj_id_text = require_random_id(obj_id, "objId")
+    name_next_text = _to_text(name_next)
+    if not name_next_text:
+        raise RuntimeError("nameNext is required")
+    if "/" in name_next_text or "\\" in name_next_text:
+        raise RuntimeError("nameNext cannot include path separator")
+    if name_next_text in (".", ".."):
+        raise RuntimeError("nameNext is invalid")
+
+    project_config = load_project_config(get_dir_base())
+    scan_note = project_config.get("scan_note") if isinstance(project_config.get("scan_note"), dict) else {}
+    suffixes_note = {
+        ("." + str(item or "").strip().lower().lstrip("."))
+        for item in scan_note.get("file_suffixes") or [".md", ".markdown"]
+        if str(item or "").strip()
+    }
+    suffix_next = normalize_suffix(name_next_text)
+
+    def action(db):
+        with closing(db.cursor(row_factory=dict_row)) as cursor:
+            obj = _fetch_obj(cursor, obj_id_text)
+            if not obj or obj.get("isDeleted") is True:
+                raise RuntimeError("obj not found")
+            if obj.get("isDir") is True:
+                raise RuntimeError("folder rename is not supported here")
+            timezone_minute = timezone_minute_current()
+            cursor.execute(
+                """
+                update obj set
+                  name = %s,
+                  suffix = %s,
+                  isNote = %s,
+                  objVersion = objVersion + 1,
+                  indexStatus = %s,
+                  indexErrorText = '',
+                  updateAt = now(),
+                  updateAtTimezone = %s
+                where objId = %s
+                """,
+                (
+                    name_next_text,
+                    suffix_next,
+                    suffix_next in suffixes_note,
+                    INDEX_STATUS_PENDING,
+                    timezone_minute,
+                    obj_id_text,
+                ),
+            )
+            obj_next = _fetch_obj(cursor, obj_id_text)
+            _enqueue_obj(cursor, obj_next, "upsert")
+            return {**obj_next, "tagsId": _fetch_tags_id(cursor, obj_id_text)}
+
+    return run_in_transaction(action)
+
+
 def get_obj_by_parent_name(vault_id: str, parent_obj_id: str, name: str, is_attach_path: bool = False):
     vault_id_text = _to_text(vault_id)
     parent_id_text = _to_text(parent_obj_id)

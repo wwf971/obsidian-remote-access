@@ -1,7 +1,11 @@
 .router-root {
-  min-height: 100vh;
+  height: 100vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: 0 var(--ui-padding) var(--ui-padding);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .router-login-root {
@@ -14,7 +18,9 @@
 }
 
 .router-content {
+  flex: 1;
   min-height: 0;
+  overflow: auto;
 }
 
 .router-init-text {

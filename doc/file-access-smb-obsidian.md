@@ -18,11 +18,12 @@ Shared defaults: `config/config.yaml`. Machine-local overrides (endpoints, secre
 
 **Main flows**
 
-- Scan / update: `POST /update/file`, `POST /update/dir`, and `POST /scan/vault/run` share the same core in `backend/scan_service.py` (`_sync_dir`, `_process_remote_item`). Full vault scan is a recursive dir update at `vault.pathRoot`. Filtering uses `scan_exclude.all`, `scan_exclude.content`, `scan_note`, and optional tracking whitelist `scan_include`.
+- Scan / update: `POST /update/file`, `POST /update/dir`, and `POST /scan/vault/run` share the same core in `bacWkend/scan_service.py` (`_sync_dir`, `_process_remote_item`). Full vault scan is a recursive dir update at `vault.pathRoot`. Filtering uses `scan_exclude.all`, `scan_exclude.content`, `scan_note`, and optional tracking whitelist `scan_include`.
 - Indexing: queue table `obj_index_message` with `claimVersion` for multi-worker claim. See `doc/index_db_consistency.md`.
+- Reference parsing: note indexing parses internal links, resolves them to exact vault-relative paths, and stores target `objId` in Elasticsearch `linksVault`. Backlinks search `linksVault.objId`. See `doc/ref.md`.
 - Long jobs: task rows, PostgreSQL notify, and WebSocket relay for progress. See `doc/task_and_event.md`.
 
-An Obsidian access point is a vault: a folder under an `smb/external` file access point in `file-access-smb`. The vault stores `fileAccessSmbEndpointId`, `fileAccessPointId`, and `pathRoot`. Folder listing and text download go through `file-access-smb`.
+An Obsidian access point is a vault: a folder under an `#mb/external` file access point in `file-access-smb`. The vault stores `fileAccessSmbEndpointId`, `fileAccessPointId`, and `pathRoot`. Folder listing and text download go through `file-access-smb`.
 
 ## Auth Model
 
@@ -88,6 +89,7 @@ Implementation: `backend/path_service.py` (`resolve_vault_path`, `compute_vault_
 - `doc/database.md`
 - `doc/file_index_es.md`
 - `doc/index_db_consistency.md`
+- `doc/ref.md`
 - `doc/api.md`
 
 Local machine endpoints are in `config/config.0.yaml`, which is ignored by git.

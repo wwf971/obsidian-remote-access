@@ -65,3 +65,28 @@ export async function requestJsonWithAuth(url: string, options: RequestInit = {}
     message: `${body.message ?? ''}`.trim(),
   }
 }
+
+export async function requestBlobWithAuth(url: string, options: RequestInit = {}, authToken = '') {
+  const token = authToken || (isLoginRequest(url) ? '' : await getServiceAuthToken())
+  const optionsWithAuthBody = buildOptionsWithAuthBody(options, token)
+  const headers = new Headers(optionsWithAuthBody.headers || {})
+  if (!headers.has('Content-Type') && optionsWithAuthBody.body) {
+    headers.set('Content-Type', 'application/json')
+  }
+  const response = await fetch(resolveApiUrl(url), {
+    credentials: 'include',
+    ...optionsWithAuthBody,
+    headers,
+  })
+  if (!response.ok) {
+    let messageText = `request failed: ${response.status}`
+    try {
+      const result = await response.json() as ApiResult
+      messageText = `${result.message || messageText}`
+    } catch {
+      messageText = `request failed: ${response.status}`
+    }
+    throw new Error(messageText)
+  }
+  return response.blob()
+}

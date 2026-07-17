@@ -88,6 +88,40 @@ def create_es_client():
     return Elasticsearch(es_config["url"])
 
 
+def get_obj_index_data_bulk(obj_ids: list[str]):
+    ids = list(dict.fromkeys(_to_text(obj_id) for obj_id in obj_ids if _to_text(obj_id)))
+    if not ids:
+        return {}
+    try:
+        ensure_index()
+        result = create_es_client().mget(
+            index=es_config["index_name"],
+            ids=ids,
+            source=[
+                "objId",
+                "vaultId",
+                "isDir",
+                "isNote",
+                "tagsId",
+                "suffix",
+                "sizeBytes",
+                "modifiedAt",
+                "modifiedAtTimezone",
+                "indexVersion",
+                "name",
+                "path",
+            ],
+        )
+    except Exception:
+        return {}
+    data_by_obj_id = {}
+    for document in result.get("docs") or []:
+        obj_id = _to_text(document.get("_id"))
+        if obj_id and document.get("found") is True:
+            data_by_obj_id[obj_id] = document.get("_source") or {}
+    return data_by_obj_id
+
+
 def build_index_body():
     def char_field():
         return {

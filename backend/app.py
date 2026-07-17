@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import os
+from io import BytesIO
 from typing import Any
 
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_file, send_from_directory
 from flask_sock import Sock
 
 from config_loader import load_project_config
@@ -44,6 +45,7 @@ from obj_service import (
 from scan_service import scan_vault, scan_vault_path_only, update_dir, update_dir_path_only, update_file, update_file_path_only
 from path_service import normalize_smb_path, vault_path_to_smb
 from event_push.register_routes import register_event_push_routes
+from workspace_service import get_vault_image_file, list_vault_tree_children, rename_vault_file
 
 
 app = Flask(__name__)
@@ -348,12 +350,34 @@ def route_vault_explore_list():
     return run_api(lambda: list_vault_smb_path(vault_id, path))
 
 
+@app.post("/vault/tree/children")
+def route_vault_tree_children():
+    return run_api(lambda: list_vault_tree_children(request_body()))
+
+
 @app.post("/vault/file/text")
 def route_vault_file_text():
     body = request_body()
     vault_id = str(body.get("vaultId") or "").strip()
     path = str(body.get("path") or "").strip()
     return run_api(lambda: get_vault_file_text(vault_id, path))
+
+
+@app.post("/vault/file/bytes")
+def route_vault_file_bytes():
+    try:
+        if not has_request_permission("R"):
+            return make_json_response(-1, message="permission denied"), 403
+        file_data = get_vault_image_file(request_body())
+        return send_file(
+            BytesIO(file_data["bytes"]),
+            mimetype=file_data["mimeType"],
+            as_attachment=False,
+            download_name=file_data["fileName"],
+            max_age=0,
+        )
+    except Exception as error:
+        return make_json_response(-1, message=str(error)), 500
 
 
 @app.post("/vault/upsert")
@@ -402,6 +426,11 @@ def route_obj_upsert():
 def route_obj_delete():
     body = request_body()
     return run_api(lambda: delete_obj(body.get("objId")), permission="W")
+
+
+@app.post("/obj/rename")
+def route_obj_rename():
+    return run_api(lambda: rename_vault_file(request_body()), permission="W")
 
 
 @app.get("/obj/stale/list")
