@@ -1,11 +1,19 @@
-
-.runtime/
 __pycache__/
 *.pyc
-
 node_modules/
-config.0.*
-build/
-dist/
+.DS_Store
 
-script/deploy*
+# what is of one desk or one deployment (config-two-layer.md), and what scripts wrote
+config.0.*
+config_gen.yaml
+product.0.yaml
+generated/
+
+# the earlier implementation
+legacy/.runtime/
+legacy/build/
+legacy/dist/
+legacy/script/deploy*
+
+# a python of this desk for the tests and the local stack (whoosh is not in the conda env)
+.venv/

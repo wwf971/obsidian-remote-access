@@ -1,0 +1,5 @@
+name: Space of this machine
+type: obsidian-remote.space
+description: the agents and vaults of the backend service subsystem of this
+  machine (launch-dev obsidian-remote-local)
+metadata: {}

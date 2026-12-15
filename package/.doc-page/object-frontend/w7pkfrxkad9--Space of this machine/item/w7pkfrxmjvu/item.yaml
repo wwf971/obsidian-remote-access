@@ -1,0 +1,25 @@
+itemId: w7pkfrxmjvu
+name: ""
+lang: yaml
+contentType: text/yaml
+fileExt: yaml
+owner:
+  ref: frontend:w7pkfrxkad9
+  role: entry
+versionIdHead: w7pkfrxnu87
+isDeleted: false
+isLocked: false
+timeCreated: 20261214_02131387+09
+versionList:
+  - versionId: w7pkfrxnu87
+    versionIdPrevList: []
+    time: 20261214_02131387+09
+    note: the entry of the frontend object Space of this machine
+    size: 190
+    hash: ea25edb98a49194557fa2d6df4d9ecf8283af59f
+    isLocked: false
+    dependencyList: []
+eventList:
+  - eventType: create
+    time: 20261214_02131387+09
+    versionId: w7pkfrxnu87

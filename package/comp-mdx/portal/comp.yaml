@@ -1,0 +1,16 @@
+# The portals of the package obsidian-remote (../../doc/README.md; @react-doc/main/doc_page_impl_portal.md):
+# each a component rendered by the host of a portal in the placement portal, in the whole window,
+# never written as a block. The type obsidian-remote.space declares them (../../type.yaml: portalList).
+compList:
+  # a vault read: the file tree, the notes open, their links and backlinks
+  - tagName: ObsidianRemoteVaultPortal
+    entry: ./portal-comp.js
+    export: ObsidianRemoteVaultPortalDefine
+  # the agents and the vaults of the account
+  - tagName: ObsidianRemoteManagePortal
+    entry: ./portal-comp.js
+    export: ObsidianRemoteManagePortalDefine
+  # the vault of a public link, for whoever holds it: no account, no sign-in
+  - tagName: ObsidianRemoteSharedPortal
+    entry: ./portal-comp.js
+    export: ObsidianRemoteSharedPortalDefine

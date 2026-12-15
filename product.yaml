@@ -1,0 +1,66 @@
+# The product Obsidian Remote of a remote backend of react-doc: what it is, said by this repository
+# (its page: package/doc/README.md#the-product; its backend: doc/obsidian-remote-backend.md). Made by
+# product_make.py of the deployment service (@aws_oa/_doc_page_deploy/product_make.py), handed this
+# file: python3 product_make.py push|make|upgrade|remove|prune --spec {this file}
+# (launch-dev product obsidian-remote <command>). What is of one deployment (the operator account, the
+# address of the place of the portal Shared) is beside it in product.0.yaml, which git ignores.
+#
+# The page names ONE address of a backend: the backend service subsystem of the deployment, with the
+# template it relies on (obsidian-remote); where the service runs, and the agents at home, are nowhere
+# in the page. What no script makes (the deployment's own files): the role product-obsidian-remote (a
+# group of the user pool, @aws_oa/_0_auth_cognito/config.0.yaml; the audience of the service template
+# lists it too, so who registers at the product may hold a space) and the sign-up policy
+# obsidian-remote that gives it (@aws_oa/_doc_page_config/config.0.yaml).
+
+# the doc page: made by the script of the package, pushed as a version of the doc page Obsidian Remote
+page:
+  name: Obsidian Remote
+  alias: obsidian-remote
+  note: Obsidian vaults kept at home, read anywhere (the package obsidian-remote); pushed by react-doc remote push
+  script: package/script-page/product-page.mjs
+  # the place of the portal Shared, once placed (state.sharedUrl of product.0.yaml): where the holders
+  # of a public link of a vault go
+  argByFlag:
+    --shared-url: "{state.sharedUrl}"
+
+# the packages the builder and the page script find by their names, beyond react-doc's package/ folder
+packageByName:
+  obsidian-remote: package
+  remote-service: "{react_doc}/backend_remote/service"
+
+workspace:
+  name: Obsidian Remote workspace
+  note: the doc page Obsidian Remote, as the template, the product and its place for public links are made of it
+template:
+  name: Obsidian Remote
+  says: "Your Obsidian vaults, kept on a disk at home, read from anywhere: local agents of your own, and the vaults each reads."
+  # the page keeps nothing of its own: every account that opens it has a space of its own at the
+  # backend service subsystem
+  use: { audience: account, instanceCountMax: 1 }
+deployment:
+  name: Obsidian Remote
+  note: the part of the product Obsidian Remote
+
+# the portal the product shows and opens: of the object Space, whose id page-id.yaml keeps
+portal:
+  name: vault
+  objectFrom: { file: package/page-id.yaml, key: productPage.spaceObjectId }
+
+product:
+  name: Obsidian Remote
+  says: Your Obsidian vaults, kept on a disk at home, read from anywhere.
+  role: product-obsidian-remote
+  policy: obsidian-remote
+  gateList:
+    - { key: join, title: Join Obsidian Remote, says: "Register with your email: your agents and vaults are kept for your account alone.", intent: signUp }
+    - { key: signin, title: Obsidian Remote, says: "Your Obsidian vaults, kept on a disk at home, read from anywhere.", intent: signIn, isDefault: true }
+
+# the place of the portal Shared: the vault of a public link, seen by anybody, at a plain target
+# outside the way in of the product; a public link of a vault opens it. its address is kept as
+# state.sharedUrl
+placeList:
+  - name: Obsidian Remote shared vault
+    note: where the public links of the vaults of the product Obsidian Remote open
+    portal: shared
+    audience: public
+    stateKey: sharedUrl

@@ -1,0 +1,8 @@
+# what the local agent of obsidian-remote runs on (python 3.9 and later)
+# whoosh, kept up to date for python 3: the index of paths and note texts, char by char
+Whoosh-Reloaded>=2.7.5
+# the table, the queue and the bucket, with the credential agentConnect answers
+boto3>=1.34
+PyYAML>=6.0
+# a share asked by smb requests (nothing mounted)
+smbprotocol>=1.13

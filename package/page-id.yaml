@@ -1,0 +1,8 @@
+# The ids of the objects of the doc pages of obsidian-remote (script-page/obsidian-page.mjs), written
+# by the first page made and used by every page made after: the address of a portal
+# (…?portal=frontend:{spaceObjectId}/vault), and what a deployment of the product shows, name the
+# space by its id. No data is filed under them (every account has its space at the service, under
+# its own user id). Kept in git: an id is no secret.
+productPage:
+  accountObjectId: w7pkgch3phf
+  spaceObjectId: w7pkgcjmmiz

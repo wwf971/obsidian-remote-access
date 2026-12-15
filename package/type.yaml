@@ -1,0 +1,37 @@
+# The types of the package "obsidian-remote" (@react-doc/main/doc_page_impl_type.md).
+#
+# obsidian-remote.space: what an account has at the obsidian-remote service its doc page relies on:
+# its local agents and its vaults. The object keeps nothing of the service: where the service is
+# asked is said by the doc page (.doc-page/service.yaml: a backend, and that the page relies on the
+# service template), and every account that opens the page has a space of its own there
+# (doc/README.md).
+typeList:
+  - id: obsidian-remote.space
+    label: Obsidian Remote
+    description: "the vaults an account reads through its local agents: their files, notes and links, and the agents that keep them"
+    icon: notebook-text
+    partitionList:
+      - { id: main, label: Main, isDefault: true }
+    # the object in the whole window (@react-doc/main/doc_page_impl_portal.md)
+    portalList:
+      # reading: the file tree, the note open, its links and backlinks (doc/README.md#the-portal-vault)
+      - id: vault
+        label: Vault
+        description: "a vault read as Obsidian shows it: the file tree, tabs of notes, links and backlinks, a quick switcher, search"
+        color: "#6c4fd6"
+        comp: ObsidianRemoteVaultPortal
+        deviceList: [browser, desktop]
+      # the agents and the vaults of the account (doc/README.md#the-portal-manage)
+      - id: manage
+        label: Manage
+        description: "the local agents of the account (their places, mounts and state) and its vaults (how each is reached, its scan, its public links)"
+        color: "#3f6f8f"
+        comp: ObsidianRemoteManagePortal
+        deviceList: [browser, desktop]
+      # whoever holds a public link of a vault, without an account (doc/README.md#the-portal-shared)
+      - id: shared
+        label: Shared vault
+        description: one vault as a public link opens it, for whoever holds the link, read only
+        color: "#0d9488"
+        comp: ObsidianRemoteSharedPortal
+        deviceList: [browser, desktop]

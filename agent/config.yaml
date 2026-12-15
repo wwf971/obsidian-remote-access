@@ -1,0 +1,27 @@
+# the machines the local agents of obsidian-remote run on, for agent_send.py: this machine sends
+# an agent there by ssh and works it there. example layer: what is of this desk is in config.0.yaml
+# beside it (git-ignored), which goes over this file key by key. design:
+# ../doc/obsidian-remote-agent.md#sending-an-agent-to-its-machine
+#
+# who an agent is (its space, its secret) is NOT here: it is the join token the page made for it,
+# handed once (agent_send.py NAME join -), and kept by the agent on its machine.
+
+agent_by_name:
+  example:
+    label: a machine at home
+    host:
+      # reached by a key (ssh BatchMode): no password is ever typed or kept
+      ssh: user@192.168.1.10
+      # the folder of the agent there: its program, data/ (what it keeps), mnt/ (shares it mounts)
+      dir: ~/project/.cache/obsidian-remote-agent
+      # container: docker, restarted unless stopped | process: a python process with a pid file
+      run_mode: container
+      # run mode process: the python a virtual environment is made with
+      python: python3
+      # true: the agent may mount shares on the machine (the container then runs as root with the
+      # capability to mount). false: it reads shares by smb requests and folders of the machine only
+      is_mount_allowed: false
+      # the name of the container and of its image
+      container_name: obsidian-remote-agent
+    # its local api, on the loopback address of the machine
+    api_port: 45255

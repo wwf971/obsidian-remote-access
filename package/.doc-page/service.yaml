@@ -1,0 +1,19 @@
+# The service backends of this doc page, and the service it relies on
+# (@react-doc/main/doc_page_impl_service_dashboard.md#service-backends-of-a-page).
+#
+# desk: the backend service subsystem run on this machine with obsidian-remote registered in it, in
+# memory, with a real local agent on a sample vault in a temporary folder (launch-dev
+# obsidian-remote-local: local_serve.py --seed of ../backend_aws). It asks for no account, so the
+# backend names no auth provider. A page placed in a cloud names the subsystem of its backend the
+# same way, with the auth provider whose session it is asked with (script-page/obsidian-page.mjs
+# writes that file).
+backendList:
+  - id: desk
+    type: remote-service.subsystem
+    label: This machine
+    config: { url: "http://127.0.0.1:45251" }
+requireList:
+  - template: obsidian-remote
+    backend: desk
+    isRequired: true
+    note: the agents and vaults of the portals Vault and Manage (the one instance of the account)
