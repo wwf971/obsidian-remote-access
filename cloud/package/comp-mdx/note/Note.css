@@ -1,0 +1,365 @@
+/* The look of the portals of web-note. The app around a note (the bar, the tree, the tabs, the
+   dialogs) is the Material UI kit's. A note and a topic are drawn as one page that takes the look
+   of the editor of notes: the same variables (--lv-*), set here for the blocks that stand outside
+   the editor, so the metadata, the relationships and the text read as one sheet. One sans-serif
+   face; monospace only for JSON and code shown as they are. */
+
+.wn {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* the editor's variables, for what stands beside it. a dialog is drawn outside the frame of the
+   portal (at the end of the page), so it carries them itself (.wn-portal) */
+.wn, .wn-portal {
+	--lv-fg: hsl(0, 0%, 9%);
+	--lv-muted: hsl(0, 0%, 46%);
+	--lv-faint: hsl(0, 0%, 64%);
+	--lv-border: hsl(0, 0%, 88%);
+	--lv-accent: hsl(212, 70%, 42%);
+	--lv-code-bg: hsl(0, 0%, 95.5%);
+	--lv-fm-bg: hsl(210, 25%, 98%);
+	--lv-bg: #fff;
+	--lv-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--wn-warn: hsl(32, 85%, 36%);
+	--wn-warn-bg: hsl(40, 100%, 96%);
+	--wn-info-bg: hsl(212, 80%, 97%);
+	--wn-error: hsl(0, 70%, 42%);
+	--wn-error-bg: hsl(0, 85%, 97%);
+	--wn-hover: hsla(212, 70%, 42%, 0.07);
+}
+
+.wn[data-mode='dark'], .wn[data-mode='dark'] .lv-root, .wn-portal[data-mode='dark'] {
+	--lv-fg: hsl(0, 0%, 92%);
+	--lv-muted: hsl(0, 0%, 62%);
+	--lv-faint: hsl(0, 0%, 46%);
+	--lv-border: hsl(0, 0%, 24%);
+	--lv-accent: hsl(212, 85%, 68%);
+	--lv-code-bg: hsl(0, 0%, 16%);
+	--lv-fm-bg: hsl(215, 14%, 15%);
+	--lv-bg: hsl(0, 0%, 9%);
+	--wn-warn: hsl(38, 90%, 62%);
+	--wn-warn-bg: hsl(38, 40%, 14%);
+	--wn-info-bg: hsl(212, 40%, 15%);
+	--wn-error: hsl(0, 85%, 70%);
+	--wn-error-bg: hsl(0, 40%, 15%);
+	--wn-hover: hsla(212, 85%, 68%, 0.1);
+}
+
+/* ------------------------------------------------------------------ the frame */
+
+.wn-left { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; border-right: 1px solid var(--lv-border); }
+.wn-left-tree { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; padding: 4px 4px 0; }
+.wn-left-trash {
+	flex: none; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border: 0; border-top: 1px solid var(--lv-border);
+	background: transparent; color: var(--lv-muted); font: inherit; font-size: 13px; cursor: pointer; text-align: left;
+}
+.wn-left-trash:hover { background: var(--wn-hover); color: var(--lv-fg); }
+
+.wn-center { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.wn-tabs { flex: none; display: flex; align-items: stretch; min-width: 0; border-bottom: 1px solid var(--lv-border); }
+.wn-tabs > :last-child { flex: 1; min-width: 0; border-bottom: 0; }
+.wn-center-body { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--lv-bg); }
+.wn-scroll { flex: 1; min-height: 0; overflow: auto; }
+.wn-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 32px; min-height: 180px; }
+.wn-access { min-height: 0; }
+
+.wn-quick-button {
+	display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 10px; border: 1px solid var(--lv-border); border-radius: 6px;
+	color: var(--lv-muted); font-size: 13px; min-width: 0;
+}
+.wn-quick-button:hover { border-color: var(--lv-accent); color: var(--lv-fg); }
+.wn-quick-button-words { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wn-quick-button kbd, .wn-quick-foot span { font: inherit; font-size: 11px; color: var(--lv-faint); }
+.wn-quick-button kbd { border: 1px solid var(--lv-border); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+
+/* ------------------------------------------------------------------- the page */
+
+.wn-page {
+	max-width: 46rem; margin: 0 auto; padding: 18px 28px 64px; color: var(--lv-fg); font-size: 15px; line-height: 1.6;
+	display: flex; flex-direction: column; gap: 10px;
+}
+
+.wn-path { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; font-size: 13px; color: var(--lv-muted); }
+.wn-path-step { display: inline-flex; align-items: center; min-width: 0; }
+.wn-path-sep { flex: none; margin: 0 2px; color: var(--lv-faint); }
+.wn-path-name {
+	display: inline-flex; align-items: center; gap: 5px; max-width: 220px; padding: 2px 5px; border: 0; border-radius: 4px; background: transparent;
+	color: inherit; font: inherit; cursor: pointer;
+}
+.wn-path-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-path-name:hover { background: var(--wn-hover); color: var(--lv-fg); }
+.wn-path-name[aria-current='page'], .wn-path-name.is-tail { color: var(--lv-fg); cursor: default; }
+.wn-path-name.is-tail:hover { background: transparent; }
+
+.wn-head { display: flex; align-items: flex-start; gap: 12px; }
+.wn-head-do { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; padding-top: 6px; }
+.wn-title {
+	display: flex; align-items: center; gap: 10px; margin: 2px 0 0; font-size: 1.9em; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em;
+	min-width: 0; overflow-wrap: anywhere; color: var(--lv-fg);
+}
+.wn-title svg { flex: none; color: var(--lv-muted); }
+/* the name of a note typed where it stands: the same box as the name read, so nothing moves */
+.wn-title-input {
+	display: block; width: 100%; padding: 0; border: 0; outline: 0; background: transparent; font-family: inherit;
+	box-shadow: inset 0 -1px 0 var(--lv-border);
+}
+.wn-title-input:focus { box-shadow: inset 0 -2px 0 var(--lv-accent); }
+.wn-meta-line { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 12.5px; color: var(--lv-muted); }
+.wn-says { margin: 0; color: var(--lv-muted); }
+.wn-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wn-h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05em; font-weight: 650; }
+.wn-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------------ the blocks */
+
+.wn-block { border: 1px solid var(--lv-border); border-radius: 8px; background: var(--lv-fm-bg); font-size: 13.5px; }
+.wn-block-head { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px 0 4px; }
+.wn-block-fold {
+	display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border: 0; border-radius: 5px; background: transparent; color: var(--lv-muted);
+	font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+}
+.wn-block-fold:hover { color: var(--lv-fg); background: var(--wn-hover); }
+.wn-block-count { font-size: 11px; font-weight: 500; color: var(--lv-faint); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.wn-block-action { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.wn-block-action .MuiButton-root { text-transform: none; font-size: 12px; min-height: 24px; padding: 1px 6px; }
+.wn-block-body { padding: 2px 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.wn-empty { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 12.5px; color: var(--lv-faint); }
+.wn-empty.is-error, .wn-empty[data-error] { color: var(--wn-error); }
+
+/* label and value: the value at the right */
+.wn-kv { display: flex; flex-direction: column; font-size: 13.5px; }
+.wn-kv-row { display: flex; align-items: baseline; gap: 16px; padding: 2px 0; border-bottom: 1px dashed var(--lv-border); }
+.wn-kv-row:last-child { border-bottom: 0; }
+.wn-kv-key { flex: none; color: var(--lv-muted); }
+.wn-kv-value { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wn-edge, .wn-edge-group { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 1px 0; border-bottom: 1px dashed var(--lv-border); }
+.wn-edge:last-child, .wn-edge-group:last-child { border-bottom: 0; }
+.wn-edge-rel { flex: none; min-width: 108px; color: var(--lv-muted); font-size: 12.5px; }
+.wn-edge-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.wn-edge-json { flex: 1; min-width: 0; text-align: right; overflow: hidden; }
+.wn-edge-count { flex: none; font-size: 11.5px; color: var(--lv-faint); }
+.wn-edge-action { display: inline-flex; align-items: center; flex: none; gap: 0; margin-left: auto; }
+.wn-edge-json + .wn-edge-action { margin-left: 0; }
+.wn-edge-action .MuiButton-root { text-transform: none; font-size: 12px; min-height: 24px; padding: 1px 6px; }
+
+.wn-chip {
+	display: inline-flex; align-items: center; gap: 5px; max-width: 260px; padding: 1px 7px 1px 5px; border: 1px solid var(--lv-border); border-radius: 999px;
+	background: var(--lv-bg); color: var(--lv-fg); font: inherit; font-size: 13px; line-height: 1.5; min-width: 0;
+}
+.wn-chip svg { flex: none; color: var(--lv-muted); }
+.wn-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-chip-note { flex: none; font-size: 11px; color: var(--wn-warn); }
+.wn-chip.is-link { cursor: pointer; }
+.wn-chip.is-link:hover { border-color: var(--lv-accent); color: var(--lv-accent); }
+.wn-chip.is-link:hover svg { color: var(--lv-accent); }
+.wn-chip.is-gone { color: var(--lv-faint); font-style: italic; border-style: dashed; }
+
+.wn-json {
+	display: inline-block; max-width: 100%; padding: 0 5px; border-radius: 4px; background: var(--lv-code-bg); color: var(--lv-fg);
+	font-family: var(--lv-font-mono); font-size: 11.5px; line-height: 1.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;
+}
+.wn-json.is-empty { background: transparent; color: var(--lv-faint); font-family: inherit; font-size: 12px; }
+.wn-json-field {
+	width: 100%; padding: 8px 10px; border: 1px solid var(--lv-border); border-radius: 6px; background: var(--lv-bg); color: var(--lv-fg);
+	font-family: var(--lv-font-mono); font-size: 12.5px; line-height: 1.55; resize: vertical; outline: 0;
+}
+.wn-json-field:focus { border-color: var(--lv-accent); box-shadow: inset 0 0 0 1px var(--lv-accent); }
+.wn-bind {
+	display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 0 5px; border-radius: 4px; background: var(--wn-info-bg); color: var(--lv-accent);
+	font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.6;
+}
+
+.wn-banner {
+	display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 7px 12px; border-radius: 8px; font-size: 13px; line-height: 1.45;
+	background: var(--wn-info-bg); color: var(--lv-fg);
+}
+.wn-banner > span:first-child { flex: 1 1 240px; min-width: 0; }
+.wn-banner[data-tone='warning'] { background: var(--wn-warn-bg); }
+.wn-banner[data-tone='error'] { background: var(--wn-error-bg); color: var(--wn-error); }
+.wn-banner .MuiButton-root { text-transform: none; font-size: 12px; min-height: 24px; padding: 1px 8px; }
+
+/* -------------------------------------------------------------------- a note */
+
+.wn-entry-head {
+	flex: none; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 12px; border-bottom: 1px solid var(--lv-border); background: var(--lv-bg);
+}
+.wn-entry-head .wn-path { flex: 0 1 auto; flex-wrap: nowrap; overflow: hidden; }
+/* short of room, the steps of the path are cut one by one; the note itself keeps its name longest */
+.wn-entry-head .wn-path-step { flex: 0 1 auto; overflow: hidden; }
+.wn-entry-head .wn-path-step:last-child { flex: 0 0.2 auto; }
+.wn-entry-head .wn-path-name { min-width: 0; }
+.wn-entry-head .wn-path-sep { flex: none; }
+.wn-entry-head-space { flex: 1; }
+.wn-entry-head-name { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--lv-muted); }
+.wn-not-saved { color: var(--wn-warn); font-weight: 600; }
+.wn-entry-head .public-link-button { height: 26px; }
+
+.wn-entry { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wn-ask {
+	position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(44rem, calc(100% - 32px)); z-index: 5;
+	display: flex; flex-direction: column; gap: 6px;
+}
+.wn-ask .wn-banner { box-shadow: 0 4px 18px hsla(0, 0%, 0%, 0.16); border: 1px solid var(--lv-border); }
+.wn-text { min-height: 120px; padding: 6px 0 2px; }
+.wn-text .lv-root { font-size: 15px; }
+.wn-note .wn-node-link { text-decoration-style: dotted; }
+
+.wn-asset { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 2px 0; border-bottom: 1px dashed var(--lv-border); }
+.wn-asset:last-child { border-bottom: 0; }
+.wn-asset[data-pending] .wn-asset-name { text-decoration: line-through; color: var(--lv-faint); }
+.wn-asset-thumb {
+	flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; overflow: hidden;
+	background: var(--lv-code-bg); color: var(--lv-muted);
+}
+.wn-asset-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.wn-asset-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-asset-says { flex: 1; min-width: 0; font-size: 12px; color: var(--lv-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-asset.is-trashed .wn-asset-says { color: var(--wn-warn); }
+.wn-asset-size { flex: none; font-size: 12px; color: var(--lv-faint); font-variant-numeric: tabular-nums; }
+
+.wn-about { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--lv-border); font-size: 13px; }
+.wn-about-head { display: flex; gap: 6px; }
+.wn-about-head .MuiButton-root { text-transform: none; font-size: 12.5px; }
+.wn-log { display: flex; flex-direction: column; max-height: 320px; overflow: auto; border: 1px solid var(--lv-border); border-radius: 8px; }
+.wn-log-row { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 5px 10px; border-bottom: 1px solid var(--lv-border); line-height: 1.45; }
+.wn-log-row:last-child { border-bottom: 0; }
+.wn-log-row[data-current] { background: var(--wn-info-bg); }
+.wn-log-seq { flex: none; min-width: 34px; color: var(--lv-muted); font-variant-numeric: tabular-nums; }
+.wn-log-says { flex: 1; min-width: 0; }
+.wn-log-who { flex: none; color: var(--lv-faint); font-size: 12px; }
+.wn-log-row .MuiButton-root { text-transform: none; font-size: 12px; min-height: 22px; padding: 0 6px; flex: none; }
+.wn-log-row .wn-time { flex: none; font-size: 12px; color: var(--lv-muted); }
+
+/* ------------------------------------------------------- what a topic holds */
+
+.wn-row-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.wn-row-do { display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; width: 100%; }
+.wn-row-do .MuiButton-root { text-transform: none; font-size: 12px; min-height: 24px; padding: 1px 8px; }
+.wn-moment {
+	display: inline-flex; align-items: center; gap: 5px; padding: 1px 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit;
+	font: inherit; cursor: pointer;
+}
+.wn-moment:hover { border-color: var(--lv-accent); color: var(--lv-accent); }
+.wn-page .MuiTableCell-root { font-size: 13.5px; }
+
+/* ------------------------------------------------------------------ the graph */
+
+.wn-graph { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--lv-fg); }
+.wn-graph-bar { flex: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px 4px; }
+.wn-graph-depth { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--lv-muted); }
+.wn-graph-rels { flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 2px 14px 8px; border-bottom: 1px solid var(--lv-border); }
+.wn-graph-rel {
+	display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid var(--lv-border); border-radius: 999px; background: var(--lv-bg);
+	color: var(--lv-fg); font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.wn-graph-rel:hover { border-color: var(--wn-rel); }
+.wn-graph-rel-line { width: 16px; height: 0; border-top: 2px solid var(--wn-rel); }
+.wn-graph-rel[data-off] { color: var(--lv-faint); }
+.wn-graph-rel[data-off] .wn-graph-rel-line { border-top-style: dotted; opacity: 0.45; }
+.wn-graph-more { font-size: 12px; color: var(--wn-warn); }
+.wn-graph-body { flex: 1; min-height: 0; display: flex; }
+.wn-graph-canvas { flex: 1; min-width: 0; overflow: auto; display: flex; }
+.wn-graph-canvas svg { flex: none; display: block; }
+.wn-graph-info {
+	flex: none; width: 260px; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-left: 1px solid var(--lv-border); overflow: auto;
+	background: var(--lv-fm-bg); font-size: 13px;
+}
+.wn-graph-info-name { display: flex; align-items: flex-start; gap: 8px; }
+.wn-graph-info-name svg { flex: none; margin-top: 3px; color: var(--lv-muted); }
+.wn-graph-info-brief { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.wn-graph-info .MuiButton-root { text-transform: none; align-self: flex-start; }
+.wn-graph-line polyline { stroke-width: 1.3; }
+.wn-graph-line[data-near] polyline { stroke-width: 2.2; }
+.wn-graph-line[data-dim] { opacity: 0.3; }
+.wn-graph-label { font-size: 11px; paint-order: stroke; stroke: var(--lv-bg); stroke-width: 4px; stroke-linejoin: round; }
+.wn-graph-node { cursor: pointer; }
+.wn-graph-mark { fill: var(--lv-bg); stroke: var(--lv-border); stroke-width: 1.2; }
+.wn-graph-icon { color: var(--lv-muted); pointer-events: none; }
+.wn-graph-name { font: 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: var(--lv-fg); }
+.wn-graph-node[data-kind='note'] .wn-graph-name { fill: var(--lv-muted); }
+.wn-graph-node:hover .wn-graph-mark { stroke: var(--lv-accent); }
+.wn-graph-node[data-center] .wn-graph-mark { fill: var(--wn-info-bg); stroke: var(--lv-accent); stroke-width: 1.6; }
+.wn-graph-node[data-center] .wn-graph-name { font-weight: 650; fill: var(--lv-fg); }
+.wn-graph-node[data-center] .wn-graph-icon { color: var(--lv-accent); }
+.wn-graph-node[data-selected] .wn-graph-mark { stroke: var(--lv-accent); stroke-width: 2.4; }
+
+/* ---------------------------------------------------------------- the dialogs */
+
+.wn-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wn-field-label { font-size: 12.5px; font-weight: 600; color: var(--lv-muted); }
+.wn-field-says { font-size: 12px; color: var(--lv-faint); }
+.wn-kind-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wn-kind-row .MuiButton-root, .wn-triple .MuiButton-root, .wn-rel-row .MuiButton-root { text-transform: none; font-size: 12.5px; }
+
+.wn-triple {
+	display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--lv-border); border-radius: 8px; background: var(--lv-fm-bg);
+}
+.wn-triple-end { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.wn-triple-end em { color: var(--lv-faint); font-size: 13px; }
+.wn-triple-rel { display: inline-flex; align-items: center; gap: 5px; color: var(--lv-accent); font-size: 13px; font-weight: 600; }
+.wn-triple-rel::before, .wn-triple-rel::after { content: ''; width: 18px; border-top: 1.5px solid currentColor; }
+.wn-triple .MuiButton-root { margin-left: auto; }
+.wn-system-json { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--lv-muted); }
+.wn-bind-table { display: flex; flex-direction: column; gap: 4px; }
+.wn-bind-row { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.wn-bind-label { flex: none; width: 92px; font-size: 12.5px; color: var(--lv-muted); }
+.wn-bind-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.wn-bind-now { flex: none; width: 84px; font-size: 12px; color: var(--lv-faint); }
+
+.wn-picker { display: flex; flex-direction: column; flex: 1; min-height: 0; border: 1px solid var(--lv-border); border-radius: 8px; overflow: hidden; }
+.wn-picker-field { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--lv-border); color: var(--lv-muted); }
+.wn-picker-list { flex: 1; min-height: 120px; max-height: 340px; overflow: auto; padding: 4px; display: flex; flex-direction: column; }
+.wn-picker-list > .wn-empty { padding: 6px 10px; }
+.wn-picker-row {
+	display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 10px; border: 0; border-radius: 5px; background: transparent; color: inherit;
+	font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; min-width: 0;
+}
+.wn-picker-row svg { flex: none; color: var(--lv-muted); }
+/* Move… beside the topic a thing lives in: a word as small as the row */
+.wn-edge-move { min-height: 24px; height: 24px; padding: 0 6px !important; font-size: 12.5px !important; text-transform: none !important; }
+/* the row making a new one of the name typed: first, apart from what was found */
+.wn-picker-create { border-bottom: 1px solid var(--lv-border); color: var(--lv-accent); }
+.wn-picker-create svg { color: var(--lv-accent); }
+.wn-picker-row > span:nth-of-type(1) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wn-picker-row:hover:not(:disabled), .wn-picker-row[data-active] { background: var(--wn-hover); }
+.wn-picker-row:disabled { color: var(--lv-faint); cursor: not-allowed; }
+.wn-picker-where { flex: none; margin-left: auto; font-size: 12px; color: var(--lv-faint); white-space: nowrap; }
+.wn-quick .wn-picker-field { padding: 10px 14px; }
+.wn-quick-list { max-height: min(50vh, 420px); min-height: 60px; }
+.wn-quick-foot { display: flex; gap: 14px; padding: 6px 14px; border-top: 1px solid var(--lv-border); }
+
+.wn-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid var(--lv-border); }
+.wn-setting-row > div { min-width: 0; display: flex; flex-direction: column; }
+.wn-registry { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--lv-border); border-radius: 8px; }
+.wn-registry-head { display: flex; flex-direction: column; }
+.wn-package { display: flex; align-items: center; gap: 14px; padding: 6px 8px; border-radius: 6px; background: var(--lv-fm-bg); }
+.wn-package[data-picked] { box-shadow: inset 3px 0 0 var(--lv-accent); }
+.wn-package-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wn-package-version { margin-left: 8px; font-size: 11.5px; font-weight: 400; color: var(--lv-faint); font-variant-numeric: tabular-nums; }
+.wn-package-comps { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; }
+.wn-package-comp { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--lv-muted); }
+.wn-package-comp code { padding: 0 4px; border-radius: 4px; background: var(--lv-code-bg); color: var(--lv-fg); font-family: var(--lv-font-mono); font-size: 11.5px; }
+.wn-rel-list { display: flex; flex-direction: column; gap: 2px; }
+.wn-rel-row { display: flex; align-items: center; gap: 10px; min-height: 30px; border-bottom: 1px dashed var(--lv-border); font-size: 13.5px; }
+.wn-rel-swatch { flex: none; width: 14px; height: 3px; border-radius: 2px; }
+.wn-rel-name { flex: none; font-weight: 600; }
+.wn-rel-inverse { font-weight: 400; color: var(--lv-muted); }
+.wn-rel-says { flex: 1; min-width: 0; font-size: 12.5px; color: var(--lv-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wn-both { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wn-both-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; }
+.wn-both-side pre {
+	flex: 1; min-height: 200px; margin: 0; padding: 10px; border: 1px solid var(--lv-border); border-radius: 8px; background: var(--lv-code-bg); overflow: auto;
+	font-family: var(--lv-font-mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+	.wn-page { padding: 14px 16px 48px; }
+	.wn-graph-info { display: none; }
+	.wn-both { grid-template-columns: 1fr; }
+	.wn-edge-rel { min-width: 84px; }
+}

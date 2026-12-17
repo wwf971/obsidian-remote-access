@@ -1,0 +1,9 @@
+{
+  "name": "obsidian-remote",
+  "private": true,
+  "type": "module",
+  "description": "A react-doc package (doc-package.yaml is its config); this file marks its .js modules as ES modules for node.",
+  "scripts": {
+    "test": "node --test comp-mdx/vault/*.test.js comp-mdx/live/*.test.js comp-mdx/manage/*.test.js"
+  }
+}

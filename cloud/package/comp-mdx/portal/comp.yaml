@@ -1,0 +1,12 @@
+# The portals of the package web-note (../../doc/README.md; @react-doc/main/doc_page_impl_portal.md):
+# each a component rendered by the host of a portal in the placement portal, in the whole window,
+# never written as a block. The type web-note.space declares them (../../type.yaml: portalList).
+compList:
+  # the vaults of the account: topics walked as an explorer or a graph, notes read and written
+  - tagName: WebNoteNotePortal
+    entry: ./portal-comp.js
+    export: WebNoteNotePortalDefine
+  # the note of a public link, for whoever holds it: no account, no sign-in
+  - tagName: WebNoteSharedPortal
+    entry: ./portal-comp.js
+    export: WebNoteSharedPortalDefine

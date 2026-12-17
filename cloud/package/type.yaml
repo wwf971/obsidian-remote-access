@@ -1,0 +1,30 @@
+# The types of the package "web-note" (@react-doc/main/doc_page_impl_type.md).
+#
+# web-note.space: what an account has at the web-note service its doc page relies on: its vaults,
+# each with its topics, notes, assets and relationships. The object keeps nothing of the service:
+# where the service is asked is said by the doc page (.doc-page/service.yaml: a backend, and that
+# the page relies on the service template), and every account that opens the page has a space of
+# its own there (doc/README.md).
+typeList:
+  - id: web-note.space
+    label: Web Note
+    description: "the vaults of an account at the web-note service: notes gathered under topics, with their versions, relationships and history"
+    icon: notebook-pen
+    partitionList:
+      - { id: main, label: Main, isDefault: true }
+    # the object in the whole window (@react-doc/main/doc_page_impl_portal.md)
+    portalList:
+      # the app: vaults, topics as an explorer and as a graph, notes read and written (doc/README.md#the-portal-notes)
+      - id: note
+        label: Notes
+        description: "the vaults of the account: topics walked as an explorer or as a graph, notes with their metadata, relationships and text, editing, the trash, public links"
+        color: "#2f6f5e"
+        comp: WebNoteNotePortal
+        deviceList: [browser, desktop]
+      # whoever holds a public link of a note, without an account (doc/README.md#the-portal-shared)
+      - id: shared
+        label: Shared note
+        description: one note as a public link opens it, for whoever holds the link, read or edited as the link says
+        color: "#0d9488"
+        comp: WebNoteSharedPortal
+        deviceList: [browser, desktop]

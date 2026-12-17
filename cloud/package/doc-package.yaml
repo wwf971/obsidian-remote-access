@@ -1,0 +1,23 @@
+# The config of the package "web-note" (@react-doc/main/doc_page_impl_package.md). Its name and
+# place are fixed: doc-package.yaml at the root of the package. Every key is required.
+# The page side of web-note (../doc/web-note.md): notes that live in the cloud, gathered under
+# topics. The service is asked through the backend service subsystem a doc page names (its
+# .doc-page/service.yaml, the service template "web-note"): nothing here says where it runs.
+# design: doc/README.md
+name: web-note
+description: "Notes that live in the cloud, gathered under topics instead of folders: the portal Notes (topics as an explorer and as a graph, a note with its metadata, its relationships and its text, editing with drafts, the trash, public links) and the portal Shared (one note by a public link)"
+# the packages this one needs, by name:
+#   public-link       the panel and the button of the public links of a note (react-doc's package/ folder)
+#   aws-utils         the auth kind the account of a page signs in with (react-doc's package/ folder)
+#   remote-service    the service backend type a doc page names the backend service subsystem by. it
+#                     lies in react-doc's backend_remote/ folder, not in its package/ folder: a page
+#                     naming this package gives a folder of packages holding it (--package-dir;
+#                     script-page/package-link.mjs makes one of links, a product: the links of its build)
+#   yamd-code-mirror  the editor a note is read and written in: the live editor of Yamd (its folder
+#                     code-mirror/). it lies in the repository of Yamd, and is found the same way (a
+#                     link). ONE file of this package imports it: comp-mdx/external/live-editor.js
+packageDependList:
+  - { name: public-link }
+  - { name: aws-utils }
+  - { name: remote-service }
+  - { name: yamd-code-mirror }

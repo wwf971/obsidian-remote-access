@@ -1,0 +1,71 @@
+# The product Web Note of a remote backend of react-doc: what it is, said by this repository (its
+# page: package/doc/README.md#the-product; its backend: doc/web-note-backend.md). Made by
+# product_make.py of the deployment service (@aws_oa/_doc_page_deploy/product_make.py), handed this
+# file: python3 product_make.py push|make|upgrade|remove|prune --spec {this file}. What is of one
+# deployment (the operator account, the address of the place of the portal Shared, where Yamd lies)
+# is beside it in product.0.yaml, which git ignores.
+#
+# The page names ONE address of a backend: the backend service subsystem of the deployment, with the
+# template it relies on (web-note); where the service runs is nowhere in the page. What no script
+# makes (the deployment's own files): the role product-web-note (a group of the user pool,
+# @aws_oa/_0_auth_cognito/config.0.yaml; the audience of the service template lists it too, so who
+# registers at the product may hold a space) and the sign-up policy web-note that gives it, with the
+# role the index service asks of an account (@aws_oa/_doc_page_config/config.0.yaml).
+
+# the doc page: made by the script of the package, pushed as a version of the doc page Web Note
+page:
+  name: Web Note
+  alias: web-note
+  note: notes that live in the cloud, gathered under topics (the package web-note); pushed by react-doc remote push
+  script: package/script-page/product-page.mjs
+  # the place of the portal Shared, once placed (state.sharedUrl of product.0.yaml): where the holders
+  # of a public link of a note go
+  argByFlag:
+    --shared-url: "{state.sharedUrl}"
+
+# the packages the builder and the page script find by their names, beyond react-doc's package/ folder.
+# yamd-code-mirror is the editor of notes: the folder code-mirror of a checkout of Yamd, which is no
+# part of this repository. where that checkout lies is of this desk, so it is said in product.0.yaml
+# (state.yamdDir, git-ignored). the builder takes the editor from there AS IT IS at each build: a
+# product pushed and upgraded again has the latest editor, with no step of its own
+packageByName:
+  web-note: package
+  remote-service: "{react_doc}/backend_remote/service"
+  yamd-code-mirror: "{state.yamdDir}/code-mirror"
+
+workspace:
+  name: Web Note workspace
+  note: the doc page Web Note, as the template, the product and its place for public links are made of it
+template:
+  name: Web Note
+  says: "Notes that live in the cloud, gathered under topics instead of folders: versions, relationships and the history of every change."
+  # the page keeps nothing of its own: every account that opens it has a space of its own at the
+  # backend service subsystem
+  use: { audience: account, instanceCountMax: 1 }
+deployment:
+  name: Web Note
+  note: the part of the product Web Note
+
+# the portal the product shows and opens: of the object Space, whose id page-id.yaml keeps
+portal:
+  name: note
+  objectFrom: { file: package/page-id.yaml, key: productPage.spaceObjectId }
+
+product:
+  name: Web Note
+  says: Notes that live in the cloud, gathered under topics.
+  role: product-web-note
+  policy: web-note
+  gateList:
+    - { key: join, title: Join Web Note, says: "Register with your email: your vaults are kept for your account alone.", intent: signUp }
+    - { key: signin, title: Web Note, says: "Notes that live in the cloud, gathered under topics.", intent: signIn, isDefault: true }
+
+# the place of the portal Shared: the note of a public link, seen by anybody, at a plain target
+# outside the way in of the product; a public link of a note opens it. its address is kept as
+# state.sharedUrl
+placeList:
+  - name: Web Note shared note
+    note: where the public links of the notes of the product Web Note open
+    portal: shared
+    audience: public
+    stateKey: sharedUrl

@@ -1,0 +1,5 @@
+name: Space of this machine
+type: web-note.space
+description: the vaults of the backend service subsystem of this machine
+  (launch-dev web-note-local)
+metadata: {}

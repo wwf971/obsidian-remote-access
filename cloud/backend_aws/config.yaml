@@ -1,0 +1,112 @@
+# web-note backend config, example layer. authentic values go to config.0.yaml
+# (git-ignored). account-level config (aws credentials, region) lives in
+# config/config.yaml + config.0.yaml of the repository of the deployment (aws_oa).
+# the backend service subsystem the template is registered at and the user pool are not
+# configured here: they are read from the config_gen.yaml of @aws_oa/_doc_page_service
+# and @aws_oa/_0_auth_cognito.
+# what the backend is and does: @cloud/doc/web-note-backend.md.
+
+# unified name prefix of all aws resource instances of THIS sub-project (table, bucket,
+# function, roles, the schedule of the sweep). resource names terminate it with the '--'
+# separator: {prefix}--{resource-name} (@aws_oa/doc/aws_oa.md#sub-project-namespace), so
+# '--' must not occur inside the prefix itself. a bucket name is unique across ALL aws
+# accounts and holds lowercase letters, digits and hyphens only, so the prefix does too.
+# style: {user alias}-{year}-{sub-project name}.
+name_prefix: alice123-2026-web-note
+
+web_note:
+  # the name of the service template registered at the subsystem: how a doc page says
+  # what it relies on (.doc-page/service.yaml: requireList)
+  template_name: web-note
+
+  # who may hold a space, as the template is FIRST registered. afterwards it is the
+  # subsystem's to keep and to change (its route template/use/set): service_register.py
+  # never overwrites it
+  use:
+    # none | account | member
+    audience: member
+    # audience member: the accounts listed, or holding a role listed
+    name_list: []
+    role_list:
+      - product-web-note
+    # a space is one per account (the template says single): this is what the subsystem is told
+    instance_count_max: 1
+
+  # search by a part of a name is asked of an index service, by the NAME of an infra
+  # service of the backend service subsystem (@aws_oa/_doc_page_index: text-index). which
+  # instance of it answers is the account's own (the subsystem routes the name).
+  index:
+    # the infra name; "" for none: names are then found by their beginning, from the table
+    infra: text-index
+    # true: an account gets an index space of its own when its space here is made (the
+    # account must be allowed the index service, or its space is refused). false: nothing
+    # is made, and search answers from the table until the account has an index space
+    is_required: true
+
+  limit:
+    # how many vaults one space holds
+    vault_count_max: 20
+    # the longest name of a node, in characters
+    name_length_max: 200
+    # the metadata object of a node, and the JSON on an edge, as JSON text, in bytes
+    meta_size_max: 16384
+    edge_data_size_max: 4096
+    # the text of one version of a note, in bytes (UTF-8)
+    note_text_size_max: 2097152
+    # one asset, in bytes
+    asset_size_max: 104857600
+    # how many public links of one note are not revoked
+    link_count_max: 50
+    # a page of a list: what is answered when none is said, and the most
+    list_limit_default: 100
+    list_limit_max: 500
+    # the most hits one nodeSearch answers
+    search_limit_max: 100
+    # how many nodes one nodeListGet, and how many assets one assetUrlGet, name
+    node_list_count_max: 100
+    # the most nodes one graphGet answers, and how deep treeGet and graphGet go
+    graph_node_count_max: 500
+    tree_depth_max: 6
+    graph_depth_max: 4
+    # how often a write is tried again when another write of the vault came first
+    write_try_max: 8
+    # one file of a component package, in bytes, and how many files a package has
+    registry_file_size_max: 5242880
+    registry_file_count_max: 20
+
+  note:
+    # a note text up to this many bytes is answered in the answer itself; a longer one by an address
+    text_inline_max: 262144
+
+  url:
+    # how long a signed address of the bucket is answered: to read, and to upload
+    expire_sec: 3600
+    upload_expire_sec: 900
+
+  trash:
+    # how long what is in the trash is kept, for a vault that says nothing (its setting trash.retainDay)
+    retain_day_default: 30
+    # after how many hours an upload that was never confirmed is forgotten
+    upload_pending_hour: 24
+
+  # the sweep of the deployment: once a day the function empties the trash of every vault
+  # (what is older than its retention), forgets uploads never confirmed, and finishes
+  # what a request left unfinished
+  sweep:
+    enabled: true
+    # an expression of eventbridge scheduler
+    schedule: rate(1 day)
+
+  lambda:
+    # the provider function: answers the subsystem within what a page waits
+    provider:
+      runtime: python3.12
+      memory_mb: 512
+      # a removal job (vaultRemove) and the sweep run here as long as they take, up to this; a call
+      # of a page is answered within what the subsystem waits whatever this says
+      timeout_sec: 300
+
+  # the react-doc checkout whose service_define.py the provider is declared with, relative
+  # to this folder. where it lies is this desk's, so it is said in config.0.yaml
+  # (git-ignored), or by REACT_DOC_DIR
+  react_doc_dir: ""

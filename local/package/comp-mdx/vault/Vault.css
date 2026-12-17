@@ -1,0 +1,999 @@
+/* The looks of the portals of obsidian-remote that no shared part draws: the three panes of a vault,
+   a note (read or written: the text itself is the live editor's), the Quick Switcher, a hit of a search. The controls are Material UI's
+   (react-comp-misc's kit and its theme), the bar and the frame the desk's (desk.css). One face
+   throughout, the page's; a monospace face only for code. */
+.obr {
+	--obr-accent: #7c5cf0;
+	--obr-line: var(--mui-palette-divider);
+	--obr-ground: var(--mui-palette-background-default);
+	--obr-ground-side: var(--color-fd-card, var(--mui-palette-background-paper));
+	height: 100vh;
+	height: 100dvh;
+	color: var(--mui-palette-text-primary);
+	background: var(--obr-ground);
+}
+
+.dark .obr {
+	--obr-accent: #a48cff;
+}
+
+/* ---------- the panes ---------- */
+.obr-left,
+.obr-side,
+.obr-center {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.obr-left {
+	background: var(--obr-ground-side);
+	border-right: 1px solid var(--obr-line);
+}
+
+.obr-side {
+	background: var(--obr-ground-side);
+	border-left: 1px solid var(--obr-line);
+}
+
+.obr-tree,
+.obr-search-list,
+.obr-side-body {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+	overflow: auto;
+}
+
+.obr-tree {
+	padding: 2px 4px 12px;
+}
+
+.obr-search {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* the bar of the tab shown: Go back, Go forward, where its note lies. one height, so the note under it
+   never moves when the arrows are greyed out or the path changes */
+.obr-tab-head {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 2px;
+	height: 34px;
+	box-sizing: border-box;
+	padding: 0 10px 0 6px;
+	border-bottom: 1px solid var(--obr-line);
+}
+
+.obr-tab-head-path {
+	min-width: 0;
+	margin-left: 8px;
+	font-size: 12px;
+}
+
+.obr-center-body {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+}
+
+/* ---------- the bar: the button that opens the Quick Switcher ---------- */
+.obr-switcher-button.MuiButtonBase-root {
+	display: flex;
+	flex: 0 1 300px;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-start;
+	min-width: 44px;
+	height: 32px;
+	padding: 0 10px;
+	overflow: hidden;
+	font-size: 13px;
+	color: var(--mui-palette-text-secondary);
+	white-space: nowrap;
+	border: 1px solid var(--obr-line);
+	border-radius: 6px;
+}
+
+.obr-switcher-button.MuiButtonBase-root:hover {
+	color: var(--mui-palette-text-primary);
+	border-color: var(--mui-palette-text-secondary);
+}
+
+.obr-switcher-button-words {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-align: left;
+	text-overflow: ellipsis;
+}
+
+.obr kbd,
+.obr-switcher kbd {
+	flex: none;
+	padding: 1px 5px;
+	font-family: inherit;
+	font-size: 11px;
+	color: var(--mui-palette-text-secondary);
+	border: 1px solid var(--obr-line);
+	border-radius: 4px;
+}
+
+/* ---------- a place that waits or says why ---------- */
+.obr-stage-wait {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 10px;
+	align-items: center;
+	justify-content: center;
+	min-height: 160px;
+	padding: 24px;
+}
+
+/* ---------- a note, read or written ----------
+   the text is drawn by the live editor (the classes lv-*: its own stylesheet). what is set here is the
+   colors of the page handed to it (its variables), and the things this package draws in it: a link of
+   the vault, a tag, a footnote, a callout, a file shown in place. the same looks whether the note is
+   read or written: switching between the two moves nothing */
+.obr-note-scroll {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: auto;
+	scroll-padding-top: 16px;
+}
+
+.obr-note {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 780px;
+	margin: 0 auto;
+	padding: 28px 36px 96px;
+}
+
+.obr-note-title {
+	margin: 0 0 4px;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+.obr-note-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin-bottom: 18px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--mui-palette-text-secondary);
+	overflow-wrap: anywhere;
+}
+
+.obr-live {
+	font-size: 16px;
+	overflow-wrap: anywhere;
+}
+
+/* the colors of the page, as the variables of the editor */
+.obr-live .lv-root {
+	--lv-fg: var(--mui-palette-text-primary);
+	--lv-muted: var(--mui-palette-text-secondary);
+	--lv-faint: var(--mui-palette-text-disabled);
+	--lv-border: var(--obr-line);
+	--lv-accent: var(--obr-accent);
+	--lv-bg: var(--obr-ground);
+	--lv-code-bg: color-mix(in srgb, var(--mui-palette-text-primary) 6%, transparent);
+	--lv-fm-bg: color-mix(in srgb, var(--mui-palette-text-primary) 3%, transparent);
+}
+
+.dark .obr-live .lv-root {
+	--lv-mark-bg: hsl(48, 70%, 32%);
+}
+
+/* the bar of a tab: what is not saved yet of its note */
+.obr-edit-says {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin: 0 6px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-edit-says[data-tone='warning'] {
+	color: var(--mui-palette-warning-main);
+}
+
+/* a link of the vault. the editor draws it without knowing where it leads: this is one that leads
+   nowhere (not in the vault yet, or written since the note was saved). the rule the note view
+   writes gives those that lead somewhere the look of a link (VaultNote.jsx) */
+.obr-live .lv-link.obr-vault-link {
+	color: var(--lv-muted);
+	text-decoration: underline dashed;
+	text-decoration-color: color-mix(in srgb, var(--lv-muted) 60%, transparent);
+	text-underline-offset: 3px;
+}
+
+/* where the note is read a press follows a link; where it is written, a press with Ctrl or ⌘ */
+.obr-live .lv-root[data-mode='view'] .obr-vault-link,
+.obr-live .lv-root[data-mode='view'] .obr-tag,
+.obr-live .lv-root[data-mode='view'] .obr-footnote-ref {
+	cursor: pointer;
+}
+
+.obr-link {
+	color: var(--obr-accent);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.obr-link:hover {
+	text-decoration: underline;
+}
+
+.obr-live .obr-tag {
+	padding: 1px 8px;
+	font-size: 0.86em;
+	color: var(--obr-accent);
+	background: color-mix(in srgb, var(--obr-accent) 12%, transparent);
+	border-radius: 999px;
+}
+
+.obr-live .lv-root[data-mode='view'] .obr-tag:hover {
+	background: color-mix(in srgb, var(--obr-accent) 22%, transparent);
+}
+
+/* a footnote: its label raised where it is named, and before its text where it is written */
+.obr-live .obr-footnote-ref {
+	position: relative;
+	top: -0.45em;
+	padding: 0 1px;
+	font-size: 0.75em;
+	color: var(--obr-accent);
+}
+
+.obr-live .obr-footnote-def {
+	margin-right: 6px;
+	font-size: 0.86em;
+	color: var(--lv-muted);
+}
+
+.obr-live .obr-footnote-def::after {
+	content: '.';
+}
+
+/* a callout: > [!note] Title. one unit; where the note is written a press opens its source */
+.obr-live .lv-block.obr-callout-widget {
+	padding: 4px 0;
+}
+
+.obr-callout {
+	--obr-callout: #3b82f6;
+	padding: 10px 14px;
+	background: color-mix(in srgb, var(--obr-callout) 9%, transparent);
+	border-radius: 8px;
+}
+
+.obr-callout[data-edited] {
+	cursor: text;
+}
+
+.obr-callout[data-tone='success'] { --obr-callout: #16a34a; }
+.obr-callout[data-tone='warning'] { --obr-callout: #d97706; }
+.obr-callout[data-tone='error'] { --obr-callout: #dc2626; }
+.obr-callout[data-tone='secondary'] { --obr-callout: #7c5cf0; }
+.obr-callout[data-tone='plain'] { --obr-callout: #737373; }
+
+.obr-callout-title {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	font-weight: 600;
+	color: var(--obr-callout);
+}
+
+.obr-callout-title > svg {
+	flex: none;
+}
+
+/* its title is Markdown too, drawn by the editor in the color of the callout */
+.obr-callout-title .lv-root {
+	--lv-fg: var(--obr-callout);
+	flex: 1 1 auto;
+	margin: 0;
+}
+
+.obr-callout-fold {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	padding: 2px;
+	color: inherit;
+	cursor: pointer;
+	background: none;
+	border: 0;
+	border-radius: 4px;
+}
+
+.obr-callout-fold:hover {
+	background: color-mix(in srgb, var(--obr-callout) 16%, transparent);
+}
+
+.obr-callout-body {
+	margin-top: 6px;
+}
+
+.obr-callout-body .lv-root {
+	margin: 0;
+}
+
+/* the source of a callout, opened where the note is written: its lines as written */
+.obr-live .lv-root .cm-line.obr-callout-source {
+	color: var(--lv-fg);
+}
+
+/* something shown in place: a widget of the editor */
+.obr-live .obr-embed-widget {
+	vertical-align: top;
+}
+
+.obr-live .obr-embed-widget.obr-embed-row {
+	display: block;
+	padding: 4px 0;
+}
+
+/* a picture shown in a note, with the button reading it again over its corner while it is pointed at */
+.obr-embed-image-wrap {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+	line-height: 0;
+	/* the bullet of a list item stands at the top of its picture, as in Obsidian */
+	vertical-align: top;
+}
+
+.obr-embed-refresh.MuiIconButton-root {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	opacity: 0;
+	background: var(--mui-palette-background-paper);
+	box-shadow: 0 0 0 1px var(--obr-line);
+	transition: opacity 120ms;
+}
+
+.obr-embed-image-wrap:hover .obr-embed-refresh.MuiIconButton-root,
+.obr-embed-refresh.MuiIconButton-root:focus-visible {
+	opacity: 1;
+}
+
+.obr-embed-refresh.MuiIconButton-root:hover {
+	background: var(--mui-palette-background-paper);
+}
+
+.obr-embed-image {
+	max-width: 100%;
+	height: auto;
+	vertical-align: top;
+	border-radius: 4px;
+}
+
+.obr-live .lv-root[data-mode='view'] .obr-embed-image {
+	cursor: zoom-in;
+}
+
+.obr-embed-frame {
+	display: block;
+}
+
+.obr-embed-pdf {
+	display: block;
+	width: 100%;
+	height: 640px;
+	border: 1px solid var(--obr-line);
+	border-radius: 6px;
+}
+
+.obr-embed-audio,
+.obr-embed-video {
+	display: block;
+	max-width: 100%;
+}
+
+.obr-embed-file,
+.obr-embed-wait,
+.obr-embed-missing {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	padding: 2px 8px;
+	font-size: 0.9em;
+	line-height: 1.5;
+	color: var(--mui-palette-text-secondary);
+	text-decoration: none;
+	border: 1px solid var(--obr-line);
+	border-radius: 6px;
+}
+
+.obr-embed-missing {
+	border-style: dashed;
+}
+
+.obr-embed-wait[data-block] {
+	display: flex;
+	padding: 18px;
+}
+
+.obr-embed-note {
+	padding: 4px 0 4px 16px;
+	border-left: 2px solid var(--obr-accent);
+}
+
+.obr-embed-note-title {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--mui-palette-text-secondary);
+	text-decoration: none;
+}
+
+.obr-embed-note-title:hover {
+	color: var(--obr-accent);
+}
+
+/* a note shown in place keeps no room of its own at its sides */
+.obr-embed-note .lv-root {
+	margin: 0;
+}
+
+/* ---------- a file that is no note ---------- */
+.obr-file {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.obr-file-head {
+	display: flex;
+	flex: none;
+	gap: 12px;
+	align-items: center;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--obr-line);
+}
+
+.obr-file-name {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.obr-file-stage {
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	padding: 16px;
+	overflow: auto;
+}
+
+.obr-file-image {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+}
+
+.obr-file-pdf {
+	flex: 1 1 0;
+	width: 100%;
+	min-height: 0;
+	border: 0;
+}
+
+/* ---------- the panel at the right ---------- */
+.obr-side-list {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 12px;
+}
+
+.obr-side-group {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 4px;
+}
+
+.obr-side-file.MuiButtonBase-root,
+.obr-side-heading.MuiButtonBase-root,
+.obr-side-more.MuiButtonBase-root {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	justify-content: flex-start;
+	min-height: 26px;
+	padding: 2px 10px;
+	font-size: 13px;
+	text-align: left;
+}
+
+.obr-side-file.MuiButtonBase-root > span,
+.obr-side-heading.MuiButtonBase-root {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.obr-side-file.MuiButtonBase-root > svg {
+	flex: none;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-side-file.MuiButtonBase-root {
+	font-weight: 600;
+}
+
+.obr-side-file[data-unresolved] {
+	font-weight: 400;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-side-heading.MuiButtonBase-root {
+	display: block;
+	line-height: 22px;
+}
+
+.obr-side-context.MuiButtonBase-root {
+	display: block;
+	margin: 0 8px 2px 26px;
+	padding: 4px 8px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--mui-palette-text-secondary);
+	text-align: left;
+	overflow-wrap: anywhere;
+	background: var(--mui-palette-action-hover);
+	border-radius: 5px;
+}
+
+.obr-side-more.MuiButtonBase-root {
+	color: var(--obr-accent);
+}
+
+.obr-side-file.MuiButtonBase-root:hover,
+.obr-side-heading.MuiButtonBase-root:hover,
+.obr-side-context.MuiButtonBase-root:hover,
+.obr-side-more.MuiButtonBase-root:hover {
+	background: var(--mui-palette-action-selected);
+}
+
+/* ---------- a hit of a search (the Quick Switcher, the search panel) ---------- */
+.obr-hit {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+}
+
+.obr-hit-file.MuiButtonBase-root {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-start;
+	min-height: 30px;
+	padding: 3px 12px;
+	text-align: left;
+}
+
+.obr-hit[data-active] > .obr-hit-file,
+.obr-hit-file.MuiButtonBase-root:hover,
+.obr-hit-line.MuiButtonBase-root:hover {
+	background: var(--mui-palette-action-selected);
+}
+
+.obr-hit-icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-hit-words {
+	display: flex;
+	flex: 1 1 auto;
+	gap: 10px;
+	align-items: baseline;
+	min-width: 0;
+}
+
+.obr-hit-name {
+	flex: 0 1 auto;
+	min-width: 40px;
+	overflow: hidden;
+	font-size: 13px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.obr-hit-path {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 12px;
+	color: var(--mui-palette-text-secondary);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.obr-hit-line.MuiButtonBase-root {
+	display: flex;
+	gap: 8px;
+	align-items: baseline;
+	justify-content: flex-start;
+	padding: 2px 12px 2px 34px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--mui-palette-text-secondary);
+	text-align: left;
+}
+
+.obr-hit-line-number {
+	flex: none;
+	min-width: 22px;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	opacity: 0.7;
+}
+
+.obr-hit-line-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- the Quick Switcher ---------- */
+.obr-switcher.MuiPaper-root {
+	display: flex;
+	flex-direction: column;
+	max-height: 64vh;
+	overflow: hidden;
+}
+
+.obr-switcher-field {
+	display: flex;
+	flex: none;
+	gap: 10px;
+	align-items: center;
+	padding: 10px 14px;
+	color: var(--mui-palette-text-secondary);
+	border-bottom: 1px solid var(--mui-palette-divider);
+}
+
+.obr-switcher-field .MuiInputBase-root {
+	font-size: 15px;
+}
+
+.obr-switcher-list {
+	flex: 1 1 auto;
+	min-height: 120px;
+	padding: 4px 0;
+	overflow: auto;
+}
+
+.obr-switcher-foot {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	padding: 6px 14px;
+	font-size: 11px;
+	color: var(--mui-palette-text-secondary);
+	border-top: 1px solid var(--mui-palette-divider);
+}
+
+.obr-switcher-away {
+	margin-left: auto;
+	color: var(--mui-palette-warning-main);
+}
+
+/* ---------- the portal Manage ---------- */
+/* the place shown: it scrolls by itself, so the head of its page (StickyHead) stays */
+.obr-manage-scroll {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior-y: contain;
+}
+
+/* the settings of a vault: a row a setting, its words at the left, its control at the right */
+.obr-setting {
+	display: flex;
+	flex-direction: column;
+	max-width: 880px;
+	border-top: 1px solid var(--obr-line);
+}
+
+.obr-setting-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px 24px;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--obr-line);
+}
+
+@media (max-width: 760px) {
+	.obr-setting-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* what will be made, at the end of a questionnaire */
+.obr-summary {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 20px;
+	margin: 0;
+	font-size: 14px;
+}
+
+.obr-summary > dt {
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-summary > dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* a command to run: code, so in the face of code */
+.obr-code-line {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	padding: 6px 6px 6px 10px;
+	background: var(--mui-palette-action-hover);
+	border-radius: 6px;
+}
+
+.obr-code-line > code {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 12.5px;
+	overflow-wrap: anywhere;
+}
+
+.obr-scan-line {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-height: 38px;
+	font-size: 12px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-browse {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 220px;
+	border: 1px solid var(--mui-palette-divider);
+	border-radius: 8px;
+}
+
+.obr-browse-path {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 2px;
+	align-items: center;
+	padding: 6px 8px;
+	font-size: 13px;
+	border-bottom: 1px solid var(--mui-palette-divider);
+}
+
+.obr-browse-found {
+	display: flex;
+	flex: none;
+	gap: 6px;
+	align-items: center;
+	padding: 6px 12px;
+	font-size: 13px;
+	color: var(--mui-palette-success-main);
+	border-bottom: 1px solid var(--obr-line);
+}
+
+.obr-browse-list {
+	flex: 1 1 0;
+	min-height: 0;
+	padding: 4px 0;
+	overflow: auto;
+}
+
+.obr-browse-row.MuiButtonBase-root {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-start;
+	width: 100%;
+	min-height: 28px;
+	padding: 2px 12px;
+	font-size: 13px;
+	text-align: left;
+}
+
+.obr-browse-row.MuiButtonBase-root:hover {
+	background: var(--mui-palette-action-hover);
+}
+
+/* ---------- moving or renaming a file (VaultMove.jsx) ---------- */
+.obr-move-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.obr-move-option-icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-move-option[data-kind='create'] .obr-move-option-icon {
+	color: var(--mui-palette-primary-main);
+}
+
+.obr-move-option-words {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.obr-move-option-path {
+	overflow-wrap: anywhere;
+}
+
+.obr-move-option-why {
+	font-size: 12px;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-move-plan {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.obr-move-plan-says {
+	min-height: 20px;
+}
+
+/* the links of a plan or of a move: one height, its rows scroll inside, so the dialog does not grow */
+.obr-move-table {
+	height: 260px;
+	overflow: auto;
+	border: 1px solid var(--obr-line);
+	border-radius: 6px;
+}
+
+.obr-move-table[data-dim] {
+	opacity: 0.55;
+}
+
+.obr-move-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.obr-move-state-mark {
+	display: inline-flex;
+	width: 16px;
+	justify-content: center;
+	flex: none;
+}
+
+.obr-move-state[data-state='pending'] { color: var(--mui-palette-text-secondary); }
+.obr-move-state[data-state='processing'] { color: var(--mui-palette-primary-main); font-weight: 600; }
+.obr-move-state[data-state='done'] { color: var(--mui-palette-success-main); }
+.obr-move-state[data-state='failed'] { color: var(--mui-palette-error-main); }
+.obr-move-state[data-state='unchanged'] { color: var(--mui-palette-text-disabled); }
+.obr-move-state[data-state='left'] { color: var(--mui-palette-warning-main); white-space: normal; }
+
+.obr-move-mark-done { color: var(--mui-palette-success-main); }
+.obr-move-mark-failed { color: var(--mui-palette-error-main); }
+.obr-move-mark-left { color: var(--mui-palette-warning-main); }
+.obr-move-mark-unchanged { color: var(--mui-palette-text-disabled); }
+.obr-move-mark-pending { color: var(--mui-palette-text-disabled); }
+
+.obr-move-note {
+	display: inline-flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.obr-move-line {
+	font-size: 12px;
+	color: var(--mui-palette-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.obr-move-link {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.obr-move-link-cell {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.obr-move-link-why {
+	font-size: 12px;
+	color: var(--mui-palette-error-main);
+	overflow-wrap: anywhere;
+}
+
+.obr-move-link-raw[data-old] {
+	color: var(--mui-palette-text-secondary);
+	text-decoration: line-through;
+}
+
+.obr-move-link-arrow {
+	flex: none;
+	color: var(--mui-palette-text-secondary);
+}
+
+.obr-move-progress {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.obr-move-progress-mark {
+	display: inline-flex;
+	width: 18px;
+	justify-content: center;
+}
+
+.obr-move-progress-count {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+}
+
+
+/* a setting that would not hold as it stands (an editable vault on a share mounted read only): said
+   under it, with what makes it hold */
+.obr-setting-warning {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	margin: 4px 0 6px;
+	border-radius: 6px;
+	color: var(--mui-palette-warning-dark);
+	background: color-mix(in srgb, var(--mui-palette-warning-main) 10%, transparent);
+	border: 1px solid color-mix(in srgb, var(--mui-palette-warning-main) 35%, transparent);
+}
+
+.obr-setting-warning > p {
+	color: var(--mui-palette-text-primary);
+}
